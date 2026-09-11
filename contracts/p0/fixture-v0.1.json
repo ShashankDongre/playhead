@@ -1,0 +1,335 @@
+{
+  "schemaVersion": "playhead.p0.v1",
+  "demo": {
+    "label": "DEMO — Fictional music and listening history",
+    "persona": "The Listener",
+    "asOf": "2026-09-11T20:00:00.000Z",
+    "timeZone": "UTC",
+    "locale": "en-GB"
+  },
+  "coverage": {
+    "start": "2022-01-01T00:00:00.000Z",
+    "end": "2026-09-11T20:00:00.000Z",
+    "completeness": "partial",
+    "gaps": [
+      {
+        "start": "2023-01-01T00:00:00.000Z",
+        "end": "2024-01-01T00:00:00.000Z"
+      }
+    ]
+  },
+  "artwork": [
+    {
+      "key": "art-01",
+      "provenance": "synthetic-planned",
+      "brief": "Original abstract harbour study in rust and cream; no reference to an existing album."
+    },
+    {
+      "key": "art-02",
+      "provenance": "synthetic-planned",
+      "brief": "Original night-window collage in ink blue and warm amber."
+    },
+    {
+      "key": "art-03",
+      "provenance": "synthetic-planned",
+      "brief": "Original folded-paper atlas in pale sage and charcoal."
+    },
+    {
+      "key": "art-04",
+      "provenance": "synthetic-planned",
+      "brief": "Original minimal arcade facade in ultramarine and pale peach."
+    },
+    {
+      "key": "art-05",
+      "provenance": "synthetic-planned",
+      "brief": "Original botanical shapes with olive, ivory, and generous negative space."
+    },
+    {
+      "key": "art-06",
+      "provenance": "synthetic-planned",
+      "brief": "Original soft geometric forms in muted plum and warm grey."
+    }
+  ],
+  "tracks": [
+    {
+      "id": "track-01",
+      "title": "Glass Harbour",
+      "artist": "Paper Satellites",
+      "album": "Low-Tide Letters",
+      "durationMs": 210000,
+      "artworkKey": "art-01"
+    },
+    {
+      "id": "track-02",
+      "title": "Night Windows",
+      "artist": "Juniper Signal",
+      "album": "Rooms After Rain",
+      "durationMs": 184000,
+      "artworkKey": "art-02"
+    },
+    {
+      "id": "track-03",
+      "title": "Ember Atlas",
+      "artist": "Quiet Meridian",
+      "album": "Maps for Staying",
+      "durationMs": 242000,
+      "artworkKey": "art-03"
+    },
+    {
+      "id": "track-04",
+      "title": "Blue Hour Arcade",
+      "artist": "Sunday Circuit",
+      "album": "Last Bus Home",
+      "durationMs": 196000,
+      "artworkKey": "art-04"
+    },
+    {
+      "id": "track-05",
+      "title": "Field Notes",
+      "artist": "Moss Lantern",
+      "album": "Small Distances",
+      "durationMs": 228000,
+      "artworkKey": "art-05"
+    },
+    {
+      "id": "track-06",
+      "title": "Slow Geometry",
+      "artist": "Velvet Current",
+      "album": "Soft Corners",
+      "durationMs": 305000,
+      "artworkKey": "art-06"
+    },
+    {
+      "id": "track-07",
+      "title": "After the Ferry",
+      "artist": "Paper Satellites",
+      "album": "Low-Tide Letters",
+      "durationMs": 205000,
+      "artworkKey": "art-01"
+    },
+    {
+      "id": "track-08",
+      "title": "Untitled Morning",
+      "artist": "Distant Orchard",
+      "album": "First Light Studies",
+      "durationMs": 172000,
+      "artworkKey": null
+    },
+    {
+      "id": "track-09",
+      "title": "A Room Kept Open",
+      "artist": "Quiet Meridian",
+      "album": "Maps for Staying",
+      "durationMs": 264000,
+      "artworkKey": "art-03"
+    }
+  ],
+  "plays": [
+    {
+      "id": "play-001",
+      "trackId": "track-02",
+      "playedAt": "2022-05-01T08:00:00.000Z"
+    },
+    {
+      "id": "play-002",
+      "trackId": "track-01",
+      "playedAt": "2024-09-11T20:00:00.000Z"
+    },
+    {
+      "id": "play-003",
+      "trackId": "track-03",
+      "playedAt": "2025-04-01T08:00:00.000Z"
+    },
+    {
+      "id": "play-004",
+      "trackId": "track-02",
+      "playedAt": "2026-09-04T20:00:00.000Z"
+    },
+    {
+      "id": "play-005",
+      "trackId": "track-02",
+      "playedAt": "2026-09-10T08:00:00.000Z"
+    },
+    {
+      "id": "play-006",
+      "trackId": "track-03",
+      "playedAt": "2026-09-10T09:00:00.000Z"
+    },
+    {
+      "id": "play-007",
+      "trackId": "track-02",
+      "playedAt": "2026-09-10T10:00:00.000Z"
+    },
+    {
+      "id": "play-008",
+      "trackId": "track-04",
+      "playedAt": "2026-09-10T11:00:00.000Z"
+    },
+    {
+      "id": "play-009",
+      "trackId": "track-03",
+      "playedAt": "2026-09-10T12:00:00.000Z"
+    },
+    {
+      "id": "play-010",
+      "trackId": "track-05",
+      "playedAt": "2026-09-10T13:00:00.000Z"
+    },
+    {
+      "id": "play-011",
+      "trackId": "track-02",
+      "playedAt": "2026-09-11T16:00:00.000Z"
+    },
+    {
+      "id": "play-012",
+      "trackId": "track-06",
+      "playedAt": "2026-09-11T17:00:00.000Z"
+    },
+    {
+      "id": "play-013",
+      "trackId": "track-03",
+      "playedAt": "2026-09-11T18:00:00.000Z"
+    },
+    {
+      "id": "play-014",
+      "trackId": "track-07",
+      "playedAt": "2026-09-11T18:00:00.000Z"
+    },
+    {
+      "id": "play-015",
+      "trackId": "track-02",
+      "playedAt": "2026-09-11T19:00:00.000Z"
+    },
+    {
+      "id": "play-016",
+      "trackId": "track-08",
+      "playedAt": "2026-09-11T19:50:00.000Z"
+    }
+  ],
+  "saved": [
+    {
+      "trackId": "track-01",
+      "savedAt": "2024-09-12T08:00:00.000Z"
+    },
+    {
+      "trackId": "track-02",
+      "savedAt": "2022-05-01T08:00:00.000Z"
+    },
+    {
+      "trackId": "track-03",
+      "savedAt": "2025-04-01T08:00:00.000Z"
+    },
+    {
+      "trackId": "track-05",
+      "savedAt": "2026-09-10T08:00:00.000Z"
+    },
+    {
+      "trackId": "track-06",
+      "savedAt": "2026-09-11T08:00:00.000Z"
+    },
+    {
+      "trackId": "track-08",
+      "savedAt": "2026-09-11T08:00:00.000Z"
+    },
+    {
+      "trackId": "track-09",
+      "savedAt": "2026-09-11T08:00:00.000Z"
+    }
+  ],
+  "notes": [
+    {
+      "id": "note-001",
+      "trackId": "track-01",
+      "text": "Fictional note: this became an evening song somehow.",
+      "writtenAt": "2026-09-11T19:00:00.000Z",
+      "provenance": "fictional"
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "demo-playing",
+      "state": "playing",
+      "trackId": "track-01",
+      "observedAt": "2026-09-11T20:00:00.000Z",
+      "progressMs": 12000
+    },
+    {
+      "id": "demo-paused",
+      "state": "paused",
+      "trackId": "track-02",
+      "observedAt": "2026-09-11T20:00:00.000Z",
+      "progressMs": 64000
+    },
+    {
+      "id": "demo-stale",
+      "state": "stale",
+      "trackId": "track-03",
+      "observedAt": "2026-09-11T19:58:00.000Z",
+      "progressMs": 44000
+    },
+    {
+      "id": "demo-quiet",
+      "state": "quiet",
+      "trackId": null,
+      "observedAt": null,
+      "progressMs": null
+    },
+    {
+      "id": "demo-empty",
+      "state": "empty",
+      "trackId": null,
+      "observedAt": null,
+      "progressMs": null
+    },
+    {
+      "id": "demo-loading",
+      "state": "loading",
+      "trackId": null,
+      "observedAt": null,
+      "progressMs": null
+    },
+    {
+      "id": "demo-error",
+      "state": "error",
+      "trackId": null,
+      "observedAt": null,
+      "progressMs": null
+    }
+  ],
+  "expected": {
+    "recentPlayIds": [
+      "play-016",
+      "play-015",
+      "play-013",
+      "play-014",
+      "play-012",
+      "play-011",
+      "play-010",
+      "play-009",
+      "play-008",
+      "play-007",
+      "play-006",
+      "play-005"
+    ],
+    "onRepeat": [
+      {
+        "trackId": "track-02",
+        "count": 4
+      },
+      {
+        "trackId": "track-03",
+        "count": 3
+      },
+      {
+        "trackId": "track-04",
+        "count": 1
+      }
+    ],
+    "returned": {
+      "trackId": "track-01",
+      "previousPlayId": "play-002",
+      "gapDays": 730
+    },
+    "emptyYear": 2023
+  }
+}

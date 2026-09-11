@@ -87,8 +87,13 @@ code, and tests. PRs carry verification and review evidence. Link them; do not
 maintain competing copies of a roadmap or an additional documentation system.
 Notion append-only behavior is a working convention, not tamper-proof storage.
 
-Next: P0-C defines the static experience and fixture contracts, then P0 implements
-the visual shell. Later: Pulse → Memory → Vault → Journey → Time → Returned.
+P0-C review artifacts: [experience contract](contracts/p0/experience-v0.1.md) and
+[fictional fixture pack](contracts/p0/fixture-v0.1.json). Their checks run within
+`npm test`; no P0 UI is implemented by these files. G0 was human-approved and merged
+through PR #1 at `74f971e79f10f0f813076277ffb7563e416550c6`.
+
+Next: review P0-C, then P0 implements the offline record room.
+Later: Pulse → Memory → Vault → Journey → Time → Returned.
 Privacy and deletion are prerequisites, not features deferred until final launch.
 
 Framework reference: [Next.js installation](https://nextjs.org/docs/app/getting-started/installation).
