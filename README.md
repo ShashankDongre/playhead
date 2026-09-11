@@ -1,2 +1,95 @@
-# playhead
+# PLAYHEAD
+
 A living record of a person through music.
+
+**Presence. Memory. Identity.** Album art, time, and human notes form a personal
+digital record room. Spotify is a future connector, not the identity or schema.
+
+## Current scope
+
+G0 is the engineering foundation: a bootable Next.js/TypeScript shell, reproducible
+dependencies, repository hygiene checks, tests, and CI. The shell is not the P0
+design. No provider, database, OAuth, listening data, or deployment is connected.
+The branch/PR is a candidate until reviewed and merged; passing checks are evidence,
+not human admission. Repository privacy does not provide application authentication.
+
+## Run locally
+
+Use Node.js 24 (see `.nvmrc`) and npm. G0 requires no environment variables.
+
+```sh
+npm ci
+npm run verify
+npm run dev
+```
+
+Open http://localhost:3000. `npm run verify` runs formatting, type checks, unit
+tests, tracked-file hygiene, and a production build. `npm start` serves that build.
+Stage intended new files before the hygiene check: it checks Git's index, including
+staged additions. It does not scan ignored/untracked files or detect every secret.
+
+## Structure and dependency direction
+
+One modular monolith, one deployable application. Create folders with their first
+real implementation; the following future modules are a map, not existing code.
+
+| Path                                    | Responsibility                                 | State              |
+| --------------------------------------- | ---------------------------------------------- | ------------------ |
+| `src/app/`                              | App Router shell; later routes compose modules | G0                 |
+| `scripts/`                              | Bounded repository checks                      | G0                 |
+| `tests/unit/`                           | Deterministic checker tests                    | G0                 |
+| `src/components/playhead/`              | Artwork-led interface                          | P0                 |
+| `src/lib/domain/`                       | Provider-neutral entities and invariants       | Deferred           |
+| `src/lib/connectors/spotify/`           | Server-only provider adapter                   | P1                 |
+| `src/lib/policy/`                       | Explicit authority and visibility decisions    | Before real data   |
+| `src/lib/projection/`                   | Allowlisted public view models                 | Before public data |
+| `src/lib/ledger/`                       | Provenanced, idempotent listening events       | P2                 |
+| `src/lib/db/`, `db/migrations/`         | Persistence and schema lineage                 | P2                 |
+| `tests/contract/`, `tests/integration/` | Boundary and adapter verification              | With modules       |
+
+UI consumes projections, never raw provider responses. Connectors translate to
+domain contracts. Domain code does not import Next.js, provider SDKs, or database
+clients. Future private modules must be explicitly server-only.
+
+## Product and trust rules
+
+- Read-only observation first; no playback or playlist mutations.
+- No tokens, private archives, raw provider payloads, or user data in Git/CI logs.
+- Public visibility is opt-in. Quiet Mode must hide presence, not falsely label a
+  frozen song as live; shared caches must be invalidated when visibility changes.
+- Live snapshots are observations, not proof of completed listens. Recent-history
+  reconciliation can have gaps; never claim a complete lifetime history by default.
+- Historical claims state source, coverage, and uncertainty. A missing event is not
+  proof that a person did not listen. Extrapolated progress stops at duration and
+  becomes stale instead of inventing a next track.
+- Policy review precedes real-data ingestion and derived analytics. Importing a
+  personal export is not an automatic policy or copyright exemption.
+- Append-only engineering decisions do not prohibit correcting/deleting personal
+  data. Retention, disconnect, export, and deletion must exist with data collection.
+- No AI personality scores, lyrics scraping, copyrighted audio hosting, or payments.
+
+## Working method
+
+Inspect → bound the slice → implement → verify → review → admit → record evidence.
+
+Use `feature/<slice>` branches and PRs to `main`; do not force-push or auto-merge.
+GitHub branch protection must be configured separately; this document does not
+enforce it. Require the `foundation` CI job and no direct/force pushes where the
+repository plan supports those settings. No paid upgrades are authorized here.
+
+Keep exactly two Notion pages:
+
+- [Build Log — append only](https://app.notion.com/p/3d8ec2afa99e8104aa27df04f64a0674)
+- [Next Steps — mutable checklist](https://app.notion.com/p/3d8ec2afa99e811da9f8fc95b55bc482)
+
+Notion carries intent, decisions, and progress. Git carries executable contracts,
+code, and tests. PRs carry verification and review evidence. Link them; do not
+maintain competing copies of a roadmap or an additional documentation system.
+Notion append-only behavior is a working convention, not tamper-proof storage.
+
+Next: P0-C defines the static experience and fixture contracts, then P0 implements
+the visual shell. Later: Pulse → Memory → Vault → Journey → Time → Returned.
+Privacy and deletion are prerequisites, not features deferred until final launch.
+
+Framework reference: [Next.js installation](https://nextjs.org/docs/app/getting-started/installation).
+Open-source licensing and commercial distribution remain undecided.

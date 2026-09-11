@@ -1,0 +1,56 @@
+:root {
+  color-scheme: dark;
+  background: #111210;
+  color: #f1f1e9;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  min-height: 100svh;
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: clamp(2rem, 8vw, 8rem) 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+h1 {
+  margin: 1rem 0;
+  font-size: clamp(2.5rem, 12vw, 8rem);
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+
+p {
+  line-height: 1.6;
+}
+
+.eyebrow,
+.status {
+  color: #c7d4aa;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.thesis {
+  font-size: clamp(1.1rem, 3vw, 1.75rem);
+}
+
+.status {
+  margin-top: 3rem;
+}
+
+.note {
+  max-width: 34rem;
+  color: #b6b9b0;
+}
