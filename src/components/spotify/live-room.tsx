@@ -18,6 +18,21 @@ const labels = {
   unsupported: "Nothing to display right now",
 };
 export function LiveRoom() {
+  const [focus, setFocus] = useState(false);
+  const focusButton = useRef<HTMLButtonElement>(null);
+  const exitFocusButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!focus) return;
+    exitFocusButton.current?.focus();
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFocus(false);
+    };
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("keydown", escape);
+      focusButton.current?.focus();
+    };
+  }, [focus]);
   const [view, setView] = useState("now");
   const [fullscreen, setFullscreen] = useState(false);
   const [screenNotice, setScreenNotice] = useState("");
@@ -171,11 +186,19 @@ export function LiveRoom() {
     }
   };
   const track = !stale ? snapshot?.track : null;
+  useEffect(() => {
+    if (!track) setFocus(false);
+  }, [!!track]);
   const connected =
     snapshot && !["disconnected", "unconfigured"].includes(snapshot.state);
   return (
-    <div className="live-room" ref={room} data-view={view}>
-      <header className="live-header">
+    <div
+      className="live-room"
+      ref={room}
+      data-view={view}
+      data-focus={focus && view === "now" && !!track}
+    >
+      <header className="live-header" hidden={focus && view === "now" && !!track}>
         <a className="wordmark" href="/">
           ◒ PLAYHEAD
         </a>
@@ -220,6 +243,16 @@ export function LiveRoom() {
       <main className="live-stage" ref={stage}>
         <div className="live-toolbar">
           <span className="eyebrow">PRIVATE · READ ONLY</span>
+          {view === "now" && track && (
+            <button
+              ref={focus ? exitFocusButton : focusButton}
+              className="chip focus-toggle"
+              aria-pressed={focus}
+              onClick={() => setFocus(!focus)}
+            >
+              {focus ? "Exit focus · Esc" : "Focus ◇"}
+            </button>
+          )}
           {connected && (
             <div>
               <button
@@ -277,31 +310,49 @@ export function LiveRoom() {
                 )}
               </a>
               <div className="live-copy">
-                <p className="eyebrow" role="status">
-                  <span className="presence-dot" />
-                  {labels[snapshot!.state]}
-                </p>
-                <a href={track.url} target="_blank" rel="noreferrer">
-                  <h1>{track.title}</h1>
-                  <p className="hero-artist">{track.artist}</p>
-                  <p className="muted">{track.album}</p>
-                </a>
-                {view === "now" && <LiveProgress snapshot={snapshot!} />}
-                <a
-                  className="spotify-attribution"
-                  href={track.url}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Image
-                    src="/brand/spotify.svg"
-                    width={110}
-                    height={30}
-                    alt="Spotify"
-                    unoptimized
-                  />
-                  Open Spotify ↗
-                </a>
+                <div className="live-title">
+                  <p className="eyebrow" role="status">
+                    <span className="presence-dot" />
+                    {labels[snapshot!.state]}
+                  </p>
+                  <a href={track.url} target="_blank" rel="noreferrer">
+                    <h1>{track.title}</h1>
+                    <p className="hero-artist">{track.artist}</p>
+                    <p className="muted">{track.album}</p>
+                  </a>
+                </div>
+                <div className="live-transport">
+                  {view === "now" && <LiveProgress snapshot={snapshot!} />}
+                  <a
+                    className="spotify-attribution"
+                    href={track.url}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Image
+                      src="/brand/spotify.svg"
+                      width={110}
+                      height={30}
+                      alt="Spotify"
+                      unoptimized
+                    />
+                    Open Spotify ↗
+                  </a>
+                </div>
+                <details className="liner-notes" key={track.url}>
+                  <summary>
+                    On this record <span aria-hidden="true">＋</span>
+                  </summary>
+                  <dl>
+                    <dt>Album</dt>
+                    <dd>{track.album}</dd>
+                    <dt>Artist</dt>
+                    <dd>{track.artist}</dd>
+                    <dt>Track length</dt>
+                    <dd>{clock(track.durationMs)}</dd>
+                  </dl>
+                  <span className="coverage">Record information from Spotify</span>
+                </details>
               </div>
             </>
           ) : (
@@ -442,7 +493,7 @@ export function LiveRoom() {
           <a href="/">Explore the fictional record room ↗</a>
         </section>
       </main>
-      <footer className="live-footer">
+      <footer className="live-footer" hidden={focus && view === "now" && !!track}>
         Private session · Temporary snapshots.{" "}
         <span>Listen in Spotify · Be here in PLAYHEAD.</span>
       </footer>

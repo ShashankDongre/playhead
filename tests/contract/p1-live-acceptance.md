@@ -130,3 +130,32 @@ storage, encrypted refresh tokens and public authentication are a separate slice
 Synthetic tests cover the process-wide 20-starts/minute budget, shared provider
 Retry-After, page cache/coalescing, scope binding, sanitization, pagination and
 in-flight invalidation. This does not guarantee Spotify will never rate-limit us.
+
+## P1-C focus and time acceptance
+
+User confirmed real Now, recent and saved records, and both native scrolling
+layouts on P1-B. The following are new candidate checks, not yet browser-certified.
+
+- On Now, activate Focus: header/footer disappear, whole artwork grows, Quiet and
+  Disconnect remain reachable. Exit focus and Escape restore the normal controls.
+  If already in browser fullscreen, Escape may also exit browser fullscreen.
+- Open On this record: album, artist and duration match Spotify, with no invented
+  trivia or plays. Change tracks: expanded information resets to the new record.
+- Quiet/stale/disconnect remove the artwork and information, and leave Focus.
+- Journey: scroll Shelf and Stack. Date and record position follow the visible
+  cards. Drag either range to first/last and across 20/21, 40/41 boundaries.
+  The horizontal ruler stays accessible at the top in Stack. Date jumps, previous
+  and next record work. Switch layout and verify the selected record stays visible.
+- Vault: inspect a record, Tab within the dialog, Escape/Close and verify focus
+  returns to Inspect record. Expiry, hidden tab and Quiet must also remove dialogs.
+  Saved dates are clearly distinct from played dates.
+- Drawer changes show at most 20 records, including a short final drawer. The API
+  page controls remain separate; library changes can shift subsequent pages.
+- Network: scrubbing, layout switching, Focus, details and drawers must not send
+  new collection requests. Existing Now polling continues independently.
+- Test 1920x1080, 1366x768, 390px, 200% zoom, reduced motion and missing artwork.
+  No clipped controls, accidental document scrolling or keyboard traps.
+- The crxemulator warning: in chrome://extensions enable Developer mode to locate
+  ID bekkpoinfafbjglppgdobfdeckghdhlo, disable that extension and reload /live.
+  If any hydration warning remains without it, capture the new diff. Do not add
+  suppressHydrationWarning to conceal an unexplained mismatch.

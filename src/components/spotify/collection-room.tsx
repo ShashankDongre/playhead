@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
+import { CollectionGallery } from "./collection-gallery";
 import type { CollectionKind, CollectionPage } from "@/lib/spotify/collection";
 
 export function CollectionRoom({
@@ -17,7 +18,6 @@ export function CollectionRoom({
   const [layout, setLayout] = useState(kind === "recent" ? "stack" : "shelf");
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(true);
-  const shelf = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!active) return;
     let stopped = false;
@@ -84,13 +84,6 @@ export function CollectionRoom({
       document.removeEventListener("visibilitychange", visibility);
     };
   }, [active, kind, offset, revision]);
-  const scroll = (direction: number) =>
-    shelf.current?.scrollBy({
-      left: direction * shelf.current.clientWidth * 0.8,
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
-    });
   return (
     <section
       className="live-collection"
@@ -103,6 +96,9 @@ export function CollectionRoom({
             {kind === "recent" ? "YOUR RECENT LISTENING" : "DELIBERATELY KEPT"}
           </p>
           <h1>{kind === "recent" ? "Journey" : "The Vault"}</h1>
+          {kind === "vault" && (
+            <p className="vault-motto">Some songs pass through. These earned a place.</p>
+          )}
         </div>
         <a
           className="spotify-attribution"
@@ -128,24 +124,6 @@ export function CollectionRoom({
             Shelf ↔
           </button>
         </div>
-        {layout === "shelf" && (
-          <div className="collection-arrows">
-            <button
-              className="icon-button"
-              aria-label="Previous covers"
-              onClick={() => scroll(-1)}
-            >
-              ←
-            </button>
-            <button
-              className="icon-button"
-              aria-label="Next covers"
-              onClick={() => scroll(1)}
-            >
-              →
-            </button>
-          </div>
-        )}
         <button
           className="chip"
           disabled={busy || !ready}
@@ -157,7 +135,7 @@ export function CollectionRoom({
       <p className="coverage">
         {kind === "recent"
           ? "Recent tracks supplied by Spotify · Up to 50 · Not your lifetime archive"
-          : "Your current Liked Songs · 50 per page · Saved dates are not listening dates"}
+          : "Liked Songs · Temporary view of your saved collection"}
       </p>
       {page?.state === "scope-required" ? (
         <div className="collection-empty">
@@ -173,48 +151,13 @@ export function CollectionRoom({
         </div>
       ) : page?.state === "ready" ? (
         <>
-          <div
-            ref={shelf}
-            className={layout === "shelf" ? "live-covers" : "live-history-stack"}
-            tabIndex={0}
-            role="region"
-            aria-label="Album covers"
-          >
-            {page.items.map(({ track, at }, index) => (
-              <article key={`${track.url}:${at}:${index}`} className="live-record">
-                <time dateTime={at}>
-                  {new Intl.DateTimeFormat("en-GB", {
-                    day: "numeric",
-                    month: "short",
-                    year: "numeric",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                    timeZone: "UTC",
-                  }).format(new Date(at))}{" "}
-                  UTC
-                </time>
-                <a
-                  href={track.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={`Open ${track.title} by ${track.artist} in Spotify`}
-                >
-                  <CollectionArtwork key={track.artwork} src={track.artwork} />
-                  <div>
-                    <h2>{track.title}</h2>
-                    <p>{track.artist}</p>
-                    <p className="muted">{track.album}</p>
-                    <span className="coverage">Open in Spotify ↗</span>
-                  </div>
-                </a>
-              </article>
-            ))}
-          </div>
-          {!page.items.length && (
-            <p className="collection-empty">
-              No displayable tracks in this page. Other items may be unavailable.
-            </p>
-          )}
+          <CollectionGallery
+            key={`${offset}:${page.observedAt}`}
+            items={page.items}
+            kind={kind}
+            layout={layout}
+            offset={offset}
+          />
           {kind === "vault" && (
             <div className="collection-pagination">
               <button
@@ -272,21 +215,5 @@ export function CollectionRoom({
         </aside>
       )}
     </section>
-  );
-}
-function CollectionArtwork({ src }: { src: string | null }) {
-  const [failed, setFailed] = useState(false);
-  return src && !failed ? (
-    <Image
-      src={src}
-      width={600}
-      height={600}
-      alt="Album artwork"
-      unoptimized
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-    />
-  ) : (
-    <span className="live-no-art">Artwork unavailable</span>
   );
 }

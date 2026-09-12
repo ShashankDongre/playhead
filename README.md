@@ -51,8 +51,8 @@ permissions. Tokens and page snapshots remain in server memory for at most one
 hour; Quiet and Disconnect clear displayed data. No refresh token or historical
 ledger is retained. Run one process bound to
 loopback; do not deploy or tunnel this pilot. Read the privacy explanation before
-consenting. Initial current-track access is user-confirmed; collection consent and full browser
-acceptance remain to be demonstrated.
+consenting. Initial current-track and real collection access are user-confirmed. Full keyboard,
+mobile, focus and multi-tab acceptance remain to be demonstrated.
 
 ## Structure and dependency direction
 
@@ -141,3 +141,11 @@ Privacy and deletion are prerequisites, not features deferred until final launch
 
 Framework reference: [Next.js installation](https://nextjs.org/docs/app/getting-started/installation).
 Open-source licensing and commercial distribution remain undecided.
+
+P1-C candidate: [Focus, time and the collection](contracts/p1/room-experience-v0.3.md)
+adds a centered cover stage, Focus/Escape, record information, a date scrubber and
+vertical time rail, and temporary Vault drawers with record inspection. Up to 20
+records are displayed per drawer, using the existing 50-item API page; switching
+drawers, scrubbing and inspection add no provider requests. No historical metrics
+or artist trivia are generated. The reported crxemulator hydration attributes are
+from a browser extension; disable the identified extension for a clean comparison.

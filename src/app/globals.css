@@ -2135,3 +2135,525 @@ img {
     box-shadow: none;
   }
 }
+
+/* P1-C: the cover is the stage; information lives around it. */
+.live-nav {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+}
+.live-nav::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 4);
+  border-radius: 30px;
+  background: #f5f5f5;
+  transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.live-room[data-view="journey"] .live-nav::before {
+  transform: translateX(100%);
+}
+.live-room[data-view="vault"] .live-nav::before {
+  transform: translateX(200%);
+}
+.live-room[data-view="about"] .live-nav::before {
+  transform: translateX(300%);
+}
+.live-nav button[aria-current],
+.live-nav button[aria-current]:hover {
+  background: transparent;
+}
+.live-scene {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-content: center;
+  min-height: 0;
+  padding: 8px clamp(20px, 3vw, 56px) 24px;
+}
+.live-art {
+  width: min(100%, calc(100dvh - 330px), 920px);
+  min-width: 160px;
+  justify-self: center;
+}
+.live-art img,
+.live-record img,
+.inspector-body img {
+  border-radius: 8px;
+}
+.live-copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 1.2fr) minmax(160px, 0.7fr);
+  gap: clamp(16px, 3vw, 48px);
+  width: 100%;
+  max-width: none;
+  align-items: end;
+}
+.live-title a {
+  color: inherit;
+  text-decoration: none;
+}
+.live-title h1 {
+  font-size: clamp(23px, 2vw, 34px);
+  margin: 8px 0;
+}
+.live-title .hero-artist {
+  font-size: 14px;
+}
+.live-title .muted {
+  display: none;
+}
+.live-transport {
+  min-width: 0;
+}
+.live-transport .live-progress {
+  margin: 12px 0 0;
+}
+.live-transport .spotify-attribution {
+  display: flex;
+  justify-content: center;
+}
+.focus-toggle {
+  margin-left: auto;
+}
+.live-room[data-focus="true"] {
+  padding: 0;
+}
+.live-room[data-focus="true"] .live-stage {
+  background: #050505;
+  border-radius: 0;
+}
+.live-room[data-focus="true"] .live-art {
+  width: min(100%, calc(100dvh - 230px), 1100px);
+}
+.live-room[data-focus="true"] .live-toolbar {
+  padding-inline: 24px;
+}
+.live-room[data-focus="true"] .live-toolbar > .eyebrow {
+  color: #888;
+}
+.live-scene[data-state="playing"] .presence-dot {
+  animation: presence-breath 3s ease-in-out infinite;
+}
+@keyframes presence-breath {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 #1ed76000;
+  }
+  50% {
+    box-shadow: 0 0 0 5px #1ed76022;
+  }
+}
+.liner-notes {
+  align-self: end;
+  border-top: 1px solid #333;
+  font-size: 12px;
+  min-width: 0;
+  padding-top: 8px;
+}
+.liner-notes summary {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  font-size: 13px;
+  color: #ccc;
+}
+.liner-notes summary::-webkit-details-marker {
+  display: none;
+}
+.liner-notes[open] summary span {
+  transform: rotate(45deg);
+}
+.liner-notes dl,
+.record-inspector dl {
+  margin: 12px 0;
+}
+.liner-notes dt,
+.record-inspector dt {
+  color: #999;
+  font-size: 11px;
+  margin-top: 12px;
+}
+.liner-notes dd,
+.record-inspector dd {
+  margin: 3px 0 10px;
+  overflow-wrap: anywhere;
+}
+.liner-notes .coverage {
+  font-size: 10px;
+  color: #999;
+}
+.vault-motto {
+  color: #aaa;
+  font-size: 13px;
+  margin: 6px 0 0;
+}
+.time-instrument {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: #101010;
+  border-top: 1px solid #303030;
+  border-bottom: 1px solid #252525;
+  padding: 14px 0 10px;
+  margin-top: 16px;
+}
+.instrument-caption,
+.instrument-ends {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  font-size: 11px;
+  color: #aaa;
+  font-variant-numeric: tabular-nums;
+}
+.instrument-caption > span:first-child {
+  letter-spacing: 0.13em;
+  font-size: 9px;
+}
+.instrument-caption time {
+  color: #f5f5f5;
+  font-size: 13px;
+}
+.instrument-caption time span {
+  color: #aaa;
+  margin-left: 8px;
+}
+.time-ruler {
+  appearance: none;
+  width: 100%;
+  height: 32px;
+  cursor: pointer;
+  margin: 4px 0;
+  background: repeating-linear-gradient(90deg, #444 0 1px, transparent 1px 14px) center /
+    100% 8px no-repeat;
+  accent-color: #eee;
+}
+.time-ruler::-webkit-slider-runnable-track {
+  height: 2px;
+  background: #666;
+}
+.time-ruler::-webkit-slider-thumb {
+  appearance: none;
+  width: 10px;
+  height: 22px;
+  margin-top: -10px;
+  border: 2px solid #101010;
+  border-radius: 4px;
+  background: #1ed760;
+  box-shadow: 0 0 0 1px #1ed760;
+}
+.time-ruler::-moz-range-track {
+  height: 2px;
+  background: #666;
+}
+.time-ruler::-moz-range-thumb {
+  width: 6px;
+  height: 18px;
+  border: 2px solid #101010;
+  border-radius: 4px;
+  background: #1ed760;
+}
+.instrument-ends {
+  font-size: 10px;
+}
+.drawer-tools {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0;
+}
+.date-stops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.date-stops button {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  color: #999;
+  cursor: pointer;
+  min-height: 36px;
+  font-size: 11px;
+  padding: 4px;
+}
+.date-stops button[aria-current] {
+  color: #fff;
+  border-bottom-color: #1ed760;
+}
+.collection-with-rail {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.live-time-rail {
+  position: sticky;
+  top: 130px;
+  padding: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  color: #aaa;
+}
+.live-time-rail strong {
+  font-size: 38px;
+  color: #fff;
+  font-weight: 500;
+  letter-spacing: -0.06em;
+}
+.live-time-rail .eyebrow {
+  font-size: 9px;
+  line-height: 1.6;
+}
+.live-time-rail time,
+.live-time-rail > span {
+  font-size: 11px;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+}
+.vertical-ruler {
+  writing-mode: vertical-lr;
+  direction: ltr;
+  height: clamp(80px, 20dvh, 220px);
+  width: 24px;
+  accent-color: #1ed760;
+  cursor: pointer;
+}
+.record-anchor {
+  height: 0;
+  pointer-events: none;
+}
+.live-history-stack {
+  min-width: 0;
+}
+.live-record {
+  border: 1px solid transparent;
+}
+.live-record[data-selected="true"] {
+  border-color: #555;
+}
+.record-stamp {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 12px;
+  margin-bottom: 12px;
+}
+.record-stamp > span {
+  color: #999;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+.record-stamp time {
+  margin: 0;
+  font-size: 10px;
+}
+.live-record h2 {
+  font-size: clamp(17px, 1.4vw, 24px);
+}
+.live-record p {
+  font-size: 12px;
+}
+.live-history-stack .live-record {
+  padding: clamp(14px, 2vw, 28px);
+}
+.live-history-stack .live-record img {
+  max-width: min(100%, 50dvh, 560px);
+}
+.live-history-stack .live-record h2 {
+  font-size: clamp(24px, 2.4vw, 38px);
+}
+.inspect-record {
+  background: transparent;
+  border: 0;
+  padding: 12px 0 0;
+  min-height: 44px;
+  color: #bbb;
+  font-size: 12px;
+  cursor: pointer;
+}
+.inspect-record:hover {
+  color: #fff;
+}
+.drawer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px 0;
+  border-top: 1px solid #292929;
+}
+.drawer-footer .chip,
+.drawer-footer a {
+  font-size: 11px;
+}
+.drawer-footer a {
+  color: #aaa;
+}
+.record-inspector {
+  color: #eee;
+  background: #101010;
+  border: 1px solid #444;
+  border-radius: 16px;
+  padding: 24px;
+  width: min(1000px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+}
+.record-inspector::backdrop {
+  background: #000c;
+}
+.inspector-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.inspector-top .eyebrow {
+  font-size: 10px;
+}
+.inspector-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 36px;
+  align-items: center;
+}
+.inspector-body img,
+.inspector-body .live-no-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.inspector-body h2 {
+  font-size: clamp(24px, 3vw, 42px);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+.inspector-body p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.inspector-body .muted {
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .live-copy {
+    grid-template-columns: 1fr;
+    text-align: left;
+    gap: 8px;
+  }
+  .live-scene {
+    padding: 12px 18px 20px;
+  }
+  .live-art,
+  .live-room[data-focus="true"] .live-art {
+    width: min(100%, 54dvh, 540px);
+  }
+  .live-title h1 {
+    font-size: 25px;
+  }
+  .liner-notes {
+    margin-top: 8px;
+  }
+  .collection-with-rail {
+    grid-template-columns: 70px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .live-time-rail {
+    gap: 8px;
+  }
+  .live-time-rail strong {
+    font-size: 28px;
+  }
+  .live-time-rail .eyebrow {
+    font-size: 8px;
+  }
+  .live-time-rail time {
+    font-size: 10px;
+  }
+  .instrument-caption {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .instrument-caption > time {
+    order: 3;
+    width: 100%;
+  }
+  .instrument-ends > span:nth-child(2) {
+    display: none;
+  }
+  .live-history-stack .live-record h2 {
+    font-size: 23px;
+  }
+  .live-history-stack .live-record a {
+    gap: 12px;
+  }
+  .date-stops {
+    gap: 4px;
+  }
+  .drawer-tools .icon-button {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+  }
+  .live-toolbar > .eyebrow {
+    display: none;
+  }
+  .live-toolbar {
+    justify-content: flex-end;
+  }
+  .inspector-body {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .inspector-body > a {
+    max-width: 350px;
+    justify-self: center;
+  }
+  .record-inspector {
+    padding: 16px;
+  }
+  .live-art img,
+  .live-record img,
+  .inspector-body img {
+    border-radius: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-nav::before {
+    transition: none;
+  }
+  .live-scene[data-state="playing"] .presence-dot {
+    animation: none;
+  }
+}
+
+/* Keep scrolling records below the shared time instrument. */
+.collection-with-rail .live-history-stack .live-record {
+  top: 130px;
+}
+@media (max-width: 760px) {
+  .collection-with-rail .live-history-stack .live-record,
+  .live-time-rail {
+    top: 150px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .collection-with-rail .live-history-stack .live-record {
+    position: relative;
+    top: auto;
+    box-shadow: none;
+  }
+}
