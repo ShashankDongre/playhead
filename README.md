@@ -153,3 +153,10 @@ Mechanical checks and merge status are recorded in PR #3 and Notion. The agent's
 Cloud Browser still rejects localhost with `ERR_BLOCKED_BY_CLIENT`; new visual
 and keyboard acceptance must not be described as passed. The reported
 crxemulator hydration attributes come from a browser extension, not this change.
+
+### Vault browsing correction (v0.5)
+
+Now removes the On this record disclosure. Vault opens an artist index with Albums
+and All songs views; select a group to browse its saved covers. Organization covers
+only the currently loaded page, without extra Spotify calls. Genres and repeat
+statistics are not implemented. See `contracts/p1/vault-v0.5.md`.

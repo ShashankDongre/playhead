@@ -340,20 +340,6 @@ export function LiveRoom() {
                     Open Spotify ↗
                   </a>
                 </div>
-                <details className="liner-notes" key={track.url}>
-                  <summary>
-                    On this record <span aria-hidden="true">＋</span>
-                  </summary>
-                  <dl>
-                    <dt>Album</dt>
-                    <dd>{track.album}</dd>
-                    <dt>Artist</dt>
-                    <dd>{track.artist}</dd>
-                    <dt>Track length</dt>
-                    <dd>{clock(track.durationMs)}</dd>
-                  </dl>
-                  <span className="coverage">Record information from Spotify</span>
-                </details>
               </div>
             </>
           ) : (

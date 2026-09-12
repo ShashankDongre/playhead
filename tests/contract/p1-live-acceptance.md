@@ -191,3 +191,17 @@ Merge authorization is explicit; browser acceptance remains separate from that m
 Cloud Browser retry for the running local server returned ERR_BLOCKED_BY_CLIENT.
 No rendered verification is claimed for this correction. User screenshots document
 regressions in P1-C; they do not certify this new version.
+
+## v0.5 small Vault correction
+
+Supersedes prior On this record acceptance: the disclosure is removed from Now.
+
+- [ ] Now: cover, title and progress fit normal desktop; no On this record control.
+- [ ] Vault opens Artists; Albums separates same-title albums with different credits.
+- [ ] Open a group, inspect a song, close with Escape; correct song and focus return.
+- [ ] Back/mode changes reset cover pagination; All songs preserves loaded source order.
+- [ ] Loaded-page label stays visible; provider page changes reset the local index.
+- [ ] Keyboard and narrow viewport: all browse buttons and cards remain reachable.
+- [ ] Quiet/disconnect/tab changes clear snapshots as before; no extra provider requests.
+
+Rendered checks remain pending where Cloud Browser blocks localhost access.
