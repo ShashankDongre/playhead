@@ -7,7 +7,12 @@ const nextConfig: NextConfig = {
     return ["/live", "/api/spotify/:path*"].map((source) => ({
       source,
       headers: [
-        { key: "Referrer-Policy", value: "no-referrer" },
+        // Native form POSTs under no-referrer send Origin: null and fail CSRF checks.
+        // Keep the local form's origin; API/OAuth redirects never forward referrers.
+        {
+          key: "Referrer-Policy",
+          value: source === "/live" ? "same-origin" : "no-referrer",
+        },
         { key: "X-Frame-Options", value: "DENY" },
         { key: "Cache-Control", value: "private, no-store" },
       ],

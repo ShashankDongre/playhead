@@ -42,6 +42,10 @@ Server restart requires reconnecting. This is intentional for the first pilot.
 
 ## First live session (10 minutes)
 
+- From `/live`, click Connect in an extension-free browser session. Expect a POST
+  to `/api/spotify/connect`, then a 303 redirect to Spotify consent. The POST Origin
+  must be `http://127.0.0.1:3000`. Do not open the API URL directly to start login.
+
 - Play a normal track in Spotify. Within the next check (~15 seconds while playing),
   verify full artwork, artist/album/title, official logo/link, and progress. No audio
   comes from PLAYHEAD. A paused/empty previous state can take up to 60 seconds.
@@ -73,6 +77,22 @@ provoke actual rate limiting as a live test. Track the actual observed latency a
 interaction failures with redacted descriptions, browser version, viewport and SHA.
 
 ## Handoff
+
+### Troubleshooting connection before consent
+
+- `unconfigured` with a disabled Connect button: check the two local environment
+  values above and restart the server. Never post the environment file.
+- `restricted` at `/api/spotify/connect` before Spotify opens: update the feature
+  branch, restart the server and reload `/live`. Earlier builds incorrectly sent
+  `Referrer-Policy: no-referrer` on the form page, making browser form POSTs carry
+  `Origin: null`. The corrected page uses `same-origin`; the server still rejects
+  null/missing/foreign origins. See [browser behavior](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Referrer-Policy#effect_on_the_origin_header).
+- A hydration warning showing `crxemulator` attributes and a `chrome-extension://`
+  stack points to an extension modifying the root HTML. Retry in Chrome Guest or
+  disable that extension and reload. Do not add those attributes to the app or
+  suppress hydration warnings. This warning is separate from OAuth rejection.
+- If Connect still fails, report only the local route, HTTP status, state and
+  whether Spotify consent opened. Never share callback query strings or cookies.
 
 Report only: tested SHA, browser/viewport, consent success/failure, display and
 pause/skip/seek behavior, Quiet/Disconnect results, and rough latency. Historical

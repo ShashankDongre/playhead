@@ -58,7 +58,9 @@ async function run(enabled) {
       assert.equal(response.status, 200);
       assert.match(await response.text(), /PLAYHEAD/);
       if (path === "/live")
-        assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+        // A native same-origin form needs its real Origin, not the null Origin
+        // produced by no-referrer. This checks the served policy, not a browser.
+        assert.equal(response.headers.get("referrer-policy"), "same-origin");
     }
     let response = await request("/api/spotify/now");
     assert.equal(response.status, enabled ? 200 : 503);
@@ -67,7 +69,8 @@ async function run(enabled) {
       enabled ? "disconnected" : "unconfigured",
     );
     assert.match(response.headers.get("cache-control"), /no-store/);
-    for (const headers of [{}, { Origin: "https://foreign.test" }]) {
+    assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+    for (const headers of [{}, { Origin: "null" }, { Origin: "https://foreign.test" }]) {
       response = await request("/api/spotify/connect", { method: "POST", headers });
       assert.equal(response.status, 403);
     }
@@ -97,6 +100,7 @@ async function run(enabled) {
         headers: { Origin: origin },
       });
       assert.equal(response.status, 303);
+      assert.equal(response.headers.get("referrer-policy"), "no-referrer");
       const auth = new URL(response.headers.get("location"));
       assert.equal(auth.origin, "https://accounts.spotify.com");
       assert.equal(
@@ -114,6 +118,7 @@ async function run(enabled) {
         { headers: { Cookie: cookie } },
       );
       assert.equal(response.status, 303);
+      assert.equal(response.headers.get("referrer-policy"), "no-referrer");
       assert.equal(response.headers.get("location"), `${origin}/live?connection=failed`);
       assert.ok(
         response.headers.getSetCookie().every((c) => !c.startsWith("ph_session=")),

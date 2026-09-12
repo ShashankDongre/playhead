@@ -18,6 +18,10 @@ companion. It is not the public profile or historical ledger. P0 remains fiction
   connection, toggles Quiet, or disconnects. Exact Host and Origin checks; GET
   rejects cross-site fetches except the OAuth redirect. These are local safeguards,
   not production owner authentication. Local software/admins remain trusted.
+- `/live` uses `Referrer-Policy: same-origin` so native local form submissions
+  retain their Origin. API responses, including OAuth redirects/callbacks, use
+  `no-referrer`. Missing, null and foreign POST origins remain rejected. Setting
+  `no-referrer` on the form page itself breaks this flow by producing `Origin: null`.
 - One-shot state plus cookie-bound PKCE verifier expires after 10 minutes. Session
   ID rotates after successful exchange. Unknown state, expired transactions,
   replay, missing permission or malformed token fail closed. Provider errors are
