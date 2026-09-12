@@ -4,3 +4,5 @@ out/
 coverage/
 package-lock.json
 next-env.d.ts
+
+public/brand/spotify.svg

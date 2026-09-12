@@ -14,8 +14,9 @@
     "format:check": "prettier --check .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "node --test tests/unit/*.test.mjs",
+    "test:http": "node tests/integration/local-http.mjs",
     "check:repo": "node scripts/check-repository.mjs",
-    "verify": "npm run format:check && npm run typecheck && npm test && npm run check:repo && npm run build"
+    "verify": "npm run format:check && npm run typecheck && npm test && npm run check:repo && npm run build && npm run test:http"
   },
   "dependencies": {
     "next": "16.3.5",

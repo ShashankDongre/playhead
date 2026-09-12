@@ -1,13 +1,13 @@
-# P0 v0.2 browser acceptance — pending
+# P0 v0.3 browser acceptance — pending
 
-The Windows preview of v0.1 ran successfully (user-supplied HTTP 200 log and
-screenshots). The user's visual review requested this v0.2 redesign. Those old
-screenshots are not acceptance evidence for the revised UI.
+The user reviewed v0.2 positively and supplied Windows screenshots demonstrating
+competing scroll areas and clipped Now actions. v0.3 responds to that evidence;
+those screenshots do not verify the revised behavior.
 
 Selector and server-rendering tests do not execute effects, layout, focus, media
 queries, or hydration. Cloud Browser again rejected localhost with
 `net::ERR_BLOCKED_BY_CLIENT` on 2026-09-12. Keep PR #3 draft until the revised
-browser gate below is executed. Contract: `contracts/p0/experience-v0.2.md`.
+browser gate below is executed. Contracts: `contracts/p0/experience-v0.2.md` and `experience-v0.3.md`.
 
 ## Update the existing Windows preview
 
@@ -41,9 +41,10 @@ change, or token copying is needed.
    dock at the bottom. No long intro or rows. Open Focus view and close with Escape.
 2. **Journey:** scroll the covers horizontally or use the arrow buttons. Select
    All history, then Stack. Scroll into older records; watch the date/position rail.
-3. **Time:** select September 2024 (Glass Harbour), September 2023 (a gap), or exact
+3. **Time:** open “Explore a month or day”, then select September 2024 (Glass Harbour), September 2023 (a gap), or exact
    date 10 September 2026 (six records). Returning to Recent gives twelve records.
 4. **Vault:** browse all seven saved records horizontally; open any cover for detail.
+   Switch Kept/On Repeat without scrolling down; return to the same shelf position.
 5. **About:** choose quiet and Restart selected demo. Now and the dock must clear
    prior artwork/title/progress. Choose playing and restart to see animation again.
 
@@ -55,7 +56,11 @@ Send the printed commit SHA, desktop/mobile screenshots, and what feels awkward.
   no horizontal document overflow, cropped artwork, cut-off text, unreachable last
   record, or hidden close button. Now fits a normal desktop viewport; small/short
   views may scroll. Only active view is visible and keyboard reachable.
-- Header switches views without restarting the presence clock. Journey's period
+- Header switches views with a sliding indicator and brief fade; ArrowLeft/Right,
+  Home/End work when navigation has focus. Each view restores its scroll position.
+  Reduced motion removes transitions. No competing nested vertical scrollers.
+  Now actions fit at 1280×720 and 1920×1080; zoom retains reachable content.
+  Switching views does not restart the presence clock. Journey's period
   and layout survive a round-trip to Now/Vault/About. Hidden panels are unfocusable.
 - Native horizontal scroll, touch/trackpad, keyboard and previous/next buttons reach
   both shelf ends. Arrow buttons disable at boundaries and recover after resizing
@@ -67,7 +72,7 @@ Send the printed commit SHA, desktop/mobile screenshots, and what feels awkward.
   11 September = six, with play-013 before play-014 at the same time. Clearing the
   date restores Recent. All history = 16; Recent = 12. Empty periods stay empty.
 - Stack: cards layer with whole art, visible dates and shadows. Rail follows the
-  visible chronological record. Each rail button reaches its event, including
+  visible chronological record. Position slider and newer/older controls reach each event, including
   first/last. Tab through all cards, open detail, Escape: correct opener regains
   focus above any overlapping card. Selecting another period resets its scroll.
 - Reduced motion: no smooth scrolling or sticky overlap. All record/time functions

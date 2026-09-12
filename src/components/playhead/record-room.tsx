@@ -1,6 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import type fixture from "../../../contracts/p0/fixture-v0.1.json";
 import { Artwork } from "./artwork";
 import { Journey } from "./journey";
@@ -150,6 +158,12 @@ function Dialog({
 
 export function RecordRoom({ pack }: { pack: Pack }) {
   const [view, setView] = useState<RoomView>("now");
+  const [vaultMode, setVaultMode] = useState("kept");
+  const scrollPositions = useRef<Record<string, number>>({});
+  useLayoutEffect(() => {
+    const panel = document.getElementById(view);
+    if (panel) panel.scrollTop = scrollPositions.current[view] ?? 0;
+  }, [view]);
   const [scenarioId, setScenarioId] = useState("demo-playing");
   const [revision, setRevision] = useState(0);
   const [elapsed, setElapsed] = useState({ revision: 0, ms: 0 });
@@ -196,8 +210,12 @@ export function RecordRoom({ pack }: { pack: Pack }) {
       : null;
   const repeat = repeatPlays(pack.plays, pack.demo.asOf);
   const selectView = (next: RoomView) => {
+    scrollPositions.current[view] = document.getElementById(view)?.scrollTop ?? 0;
     setOverlay(null);
     setView(next);
+    document
+      .querySelector<HTMLButtonElement>(`nav [data-view="${next}"]`)
+      ?.focus({ preventScroll: true });
   };
   const selectScenario = (id: string) => {
     setOverlay(null);
@@ -230,10 +248,36 @@ export function RecordRoom({ pack }: { pack: Pack }) {
             </span>{" "}
             PLAYHEAD
           </button>
-          <nav aria-label="Room views">
+          <nav
+            aria-label="Room views"
+            style={
+              {
+                "--view-index": ["now", "journey", "vault", "about"].indexOf(view),
+              } as CSSProperties
+            }
+            onKeyDown={(event) => {
+              const views: RoomView[] = ["now", "journey", "vault", "about"];
+              const index = views.indexOf(view);
+              const next =
+                event.key === "ArrowRight"
+                  ? (index + 1) % 4
+                  : event.key === "ArrowLeft"
+                    ? (index + 3) % 4
+                    : event.key === "Home"
+                      ? 0
+                      : event.key === "End"
+                        ? 3
+                        : -1;
+              if (next >= 0) {
+                event.preventDefault();
+                selectView(views[next]);
+              }
+            }}
+          >
             {(["now", "journey", "vault", "about"] as const).map((item) => (
               <button
                 key={item}
+                data-view={item}
                 aria-current={view === item ? "page" : undefined}
                 onClick={() => selectView(item)}
               >
@@ -394,25 +438,45 @@ export function RecordRoom({ pack }: { pack: Pack }) {
               </div>
               <p className="muted">The records that stayed.</p>
             </div>
-            <RecordShelf label="Saved records">
-              {saved.map((item) => {
-                const track = tracks.get(item.trackId)!;
-                return (
-                  <button
-                    key={item.trackId}
-                    className="vault-record"
-                    onClick={(event) => openRecord(track, event.currentTarget)}
-                    aria-label={`View saved record: ${track.title}, ${track.artist}`}
-                  >
-                    <Artwork track={track} />
-                    <strong>{track.title}</strong>
-                    <span className="card-artist">{track.artist}</span>
-                    <span className="card-album">Kept {dateLabel(item.savedAt)}</span>
-                  </button>
-                );
-              })}
-            </RecordShelf>
-            <section className="repeat-section" aria-labelledby="repeat-title">
+            <div className="vault-switch segmented" aria-label="Vault collection">
+              <button
+                aria-pressed={vaultMode === "kept"}
+                onClick={() => setVaultMode("kept")}
+              >
+                Kept records
+              </button>
+              <button
+                aria-pressed={vaultMode === "repeat"}
+                onClick={() => setVaultMode("repeat")}
+              >
+                On repeat
+              </button>
+            </div>
+            <div hidden={vaultMode !== "kept"}>
+              <RecordShelf label="Saved records">
+                {saved.map((item) => {
+                  const track = tracks.get(item.trackId)!;
+                  return (
+                    <button
+                      key={item.trackId}
+                      className="vault-record"
+                      onClick={(event) => openRecord(track, event.currentTarget)}
+                      aria-label={`View saved record: ${track.title}, ${track.artist}`}
+                    >
+                      <Artwork track={track} />
+                      <strong>{track.title}</strong>
+                      <span className="card-artist">{track.artist}</span>
+                      <span className="card-album">Kept {dateLabel(item.savedAt)}</span>
+                    </button>
+                  );
+                })}
+              </RecordShelf>
+            </div>
+            <section
+              hidden={vaultMode !== "repeat"}
+              className="repeat-section"
+              aria-labelledby="repeat-title"
+            >
               <div className="section-heading">
                 <div>
                   <p className="eyebrow">ON REPEAT IN THE SAMPLE</p>
@@ -466,6 +530,9 @@ export function RecordRoom({ pack }: { pack: Pack }) {
               </p>
             </div>
             <div className="preview-states">
+              <a className="pill-button" href="/live">
+                Try your Spotify →
+              </a>
               <h2>Preview states</h2>
               <p className="coverage">
                 Try the room's different moods. These controls affect only the fictional

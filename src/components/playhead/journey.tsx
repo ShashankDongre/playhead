@@ -55,68 +55,73 @@ export function Journey({
           </button>
         </div>
       </div>
-      <div className="time-console">
-        <div className="period-presets">
-          <button
-            className="chip"
-            aria-pressed={period.kind === "recent"}
-            onClick={() => setPeriod({ kind: "recent" })}
-          >
-            Recent
-          </button>
-          <button
-            className="chip"
-            aria-pressed={period.kind === "all"}
-            onClick={() => setPeriod({ kind: "all" })}
-          >
-            All history
-          </button>
-        </div>
-        <div className="month-control">
-          <label htmlFor="month-range">
-            {period.kind === "month" || period.kind === "day"
-              ? monthValue(month)
-              : "Explore by month"}
-          </label>
-          <input
-            id="month-range"
-            type="range"
-            min={first}
-            max={last}
-            step={1}
-            value={month}
-            aria-label="Explore month"
-            aria-valuetext={periodLabel({ kind: "month", value: monthValue(month) })}
-            onChange={(event) => selectMonth(Number(event.currentTarget.value))}
-            onPointerUp={(event) => selectMonth(Number(event.currentTarget.value))}
-            onKeyDown={(event) => {
-              if (event.key === "Home" || event.key === "End") {
-                event.preventDefault();
-                selectMonth(event.key === "Home" ? first : last);
-              }
-            }}
-          />
-          <div className="range-years" aria-hidden="true">
-            <span>{start.slice(0, 4)}</span>
-            <span>{asOf.slice(0, 4)}</span>
+      <details className="journey-filters">
+        <summary>
+          Explore a month or day <span aria-hidden="true">⌄</span>
+        </summary>
+        <div className="time-console">
+          <div className="period-presets">
+            <button
+              className="chip"
+              aria-pressed={period.kind === "recent"}
+              onClick={() => setPeriod({ kind: "recent" })}
+            >
+              Recent
+            </button>
+            <button
+              className="chip"
+              aria-pressed={period.kind === "all"}
+              onClick={() => setPeriod({ kind: "all" })}
+            >
+              All history
+            </button>
           </div>
+          <div className="month-control">
+            <label htmlFor="month-range">
+              {period.kind === "month" || period.kind === "day"
+                ? monthValue(month)
+                : "Explore by month"}
+            </label>
+            <input
+              id="month-range"
+              type="range"
+              min={first}
+              max={last}
+              step={1}
+              value={month}
+              aria-label="Explore month"
+              aria-valuetext={periodLabel({ kind: "month", value: monthValue(month) })}
+              onChange={(event) => selectMonth(Number(event.currentTarget.value))}
+              onPointerUp={(event) => selectMonth(Number(event.currentTarget.value))}
+              onKeyDown={(event) => {
+                if (event.key === "Home" || event.key === "End") {
+                  event.preventDefault();
+                  selectMonth(event.key === "Home" ? first : last);
+                }
+              }}
+            />
+            <div className="range-years" aria-hidden="true">
+              <span>{start.slice(0, 4)}</span>
+              <span>{asOf.slice(0, 4)}</span>
+            </div>
+          </div>
+          <label className="date-control">
+            Jump to a day
+            <input
+              type="date"
+              aria-label="Explore exact date"
+              min={start.slice(0, 10)}
+              max={asOf.slice(0, 10)}
+              value={period.kind === "day" ? period.value : ""}
+              onChange={(event) => {
+                const value = event.currentTarget.value;
+                if (!value) setPeriod({ kind: "recent" });
+                else if (validDay(value, start, asOf)) setPeriod({ kind: "day", value });
+              }}
+            />
+          </label>
         </div>
-        <label className="date-control">
-          Jump to a day
-          <input
-            type="date"
-            aria-label="Explore exact date"
-            min={start.slice(0, 10)}
-            max={asOf.slice(0, 10)}
-            value={period.kind === "day" ? period.value : ""}
-            onChange={(event) => {
-              const value = event.currentTarget.value;
-              if (!value) setPeriod({ kind: "recent" });
-              else if (validDay(value, start, asOf)) setPeriod({ kind: "day", value });
-            }}
-          />
-        </label>
-      </div>
+      </details>
       <p className="selection-status coverage" role="status">
         {selected.length} recorded listens · {label} · Partial sample history · UTC
       </p>
@@ -183,12 +188,12 @@ function RecordStack({
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   useEffect(() => {
-    const scroller = ref.current!;
+    const scroller = ref.current!.closest<HTMLElement>("#journey")!;
     let frame = 0;
     const measure = () => {
       const top = scroller.getBoundingClientRect().top;
       let current = 0;
-      scroller.querySelectorAll<HTMLElement>(".stack-card").forEach((card, index) => {
+      ref.current!.querySelectorAll<HTMLElement>(".stack-card").forEach((card, index) => {
         if (card.getBoundingClientRect().top <= top + 68) current = index;
       });
       setActive(current);
@@ -208,6 +213,7 @@ function RecordStack({
   }, []);
   const jump = (index: number) => {
     const node = ref.current!;
+    const scroller = node.closest<HTMLElement>("#journey")!;
     // Sum flow heights: sticky offsetTop changes while scrolling, and zoom can
     // increase individual card heights. Never infer dates from a pixel distance.
     const cards = [...node.querySelectorAll<HTMLElement>(".stack-card")];
@@ -218,8 +224,13 @@ function RecordStack({
           total + card.offsetHeight + parseFloat(getComputedStyle(card).marginBottom),
         0,
       );
-    node.scrollTo({
-      top,
+    scroller.scrollTo({
+      top:
+        top +
+        node.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top +
+        scroller.scrollTop -
+        12,
       behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "instant"
         : "smooth",
@@ -233,18 +244,36 @@ function RecordStack({
         <span className="coverage">
           {active + 1} / {plays.length} records
         </span>
-        <div className="chronology-points">
-          {plays.map((play, index) => (
-            <button
-              key={play.id}
-              aria-label={`Go to ${dateLabel(play.playedAt)}, ${play.playedAt.slice(11, 16)} UTC, record ${index + 1}`}
-              aria-current={active === index ? "step" : undefined}
-              onClick={() => jump(index)}
-            >
-              <span />
-              <small>{play.playedAt.slice(0, 4)}</small>
-            </button>
-          ))}
+        <time className="rail-time" dateTime={plays[active].playedAt}>
+          {plays[active].playedAt.slice(11, 16)} UTC
+        </time>
+        <div className="chronology-controls">
+          <button
+            className="icon-button"
+            aria-label="Newer record"
+            disabled={active === 0}
+            onClick={() => jump(active - 1)}
+          >
+            ↑
+          </button>
+          <input
+            className="record-position"
+            type="range"
+            min={0}
+            max={plays.length - 1}
+            value={active}
+            aria-label="Position in listening history"
+            aria-valuetext={`${active + 1} of ${plays.length}, ${dateLabel(plays[active].playedAt)}, ${plays[active].playedAt.slice(11, 16)} UTC`}
+            onChange={(event) => jump(Number(event.currentTarget.value))}
+          />
+          <button
+            className="icon-button"
+            aria-label="Older record"
+            disabled={active === plays.length - 1}
+            onClick={() => jump(active + 1)}
+          >
+            ↓
+          </button>
         </div>
         <p className="coverage">
           Scroll into the past ↓<br />

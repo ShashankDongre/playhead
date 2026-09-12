@@ -1,0 +1,79 @@
+# P1-A private live acceptance — pending owner consent
+
+The server adapter is testable with synthetic responses, but no real Spotify
+account has been connected in development evidence. Do not mark this gate passed
+based on unit tests. Never share tokens, OAuth callback URLs, Network exports,
+private listening screenshots or `.env.local` in the PR/chat/Notion.
+
+## Setup on the existing Windows preview
+
+Stop the running server with Ctrl+C, pull the feature branch using the P0 update
+procedure, and keep Node 24. Dependencies are unchanged.
+
+1. In the [Spotify developer dashboard](https://developer.spotify.com/dashboard),
+   create your PLAYHEAD app, select Web API and add your Spotify account to User
+   Management. The app owner needs Premium; Development Mode allows up to five
+   authorized users under the current rules.
+2. Register exactly `http://127.0.0.1:3000/api/spotify/callback`. Do not substitute
+   `localhost`, HTTPS, another port or a trailing slash.
+3. Copy the app's **Client ID**. No Client Secret is required or requested.
+4. Run the following. It refuses to overwrite an existing environment file; if one
+   exists, edit only these two values yourself, preserving other settings.
+
+```powershell
+& {
+    $ErrorActionPreference = "Stop"
+    Set-Location "$env:USERPROFILE\playhead-preview"
+    if (Test-Path .env.local) { throw ".env.local exists. Edit it instead of overwriting." }
+    $playheadClientId = Read-Host "Spotify app Client ID (not Client Secret)"
+    if ($playheadClientId -notmatch '^[a-fA-F0-9]{32}$') { throw "Expected a 32-character Client ID." }
+    @("PLAYHEAD_LOCAL_SPOTIFY=1", "SPOTIFY_CLIENT_ID=$playheadClientId") | Set-Content -Encoding ascii .env.local
+    npm.cmd run dev -- --hostname 127.0.0.1 --port 3000
+}
+```
+
+5. Open `http://127.0.0.1:3000/live`. Read the privacy/setup section, click Connect
+   Spotify, and approve only current-playback access. Rejection returns a clear
+   failure message. Successful consent returns to the private room.
+
+The server must stay on loopback, one process, no tunnel/LAN sharing/deployment.
+Sessions expire at token expiry, at most one hour; refresh tokens are discarded.
+Server restart requires reconnecting. This is intentional for the first pilot.
+
+## First live session (10 minutes)
+
+- Play a normal track in Spotify. Within the next check (~15 seconds while playing),
+  verify full artwork, artist/album/title, official logo/link, and progress. No audio
+  comes from PLAYHEAD. A paused/empty previous state can take up to 60 seconds.
+- Skip twice, then seek within the same track. PLAYHEAD reconciles on a later check;
+  it never invents a next song at the progress endpoint. Browser frames produce no
+  upstream requests. Request timestamps must not double-count song elapsed time.
+- Pause and resume: progress freezes on the observed pause; resume is discovered
+  within the paused polling interval. Hide/return to the tab; polling stops while
+  hidden and a new check occurs on return. Stale playing art clears after 30 seconds
+  without fresh evidence (90 seconds for paused), never claiming it is live.
+- Open a second `/live` tab: tabs share the same server session and upstream cache.
+  Quiet clears both displays (immediate invalidation via BroadcastChannel where
+  supported), stops provider checks, and preserves the temporary connection.
+  Resume remains read-only. Without BroadcastChannel, other tabs clear next poll.
+- Disconnect during playback and while a check is pending. Both tabs clear, an
+  old response cannot restore art, and `/api/spotify/now` reports disconnected.
+  Refresh must not reconnect silently. Also try the Spotify Apps revocation link.
+- Start connect then deny; retry. Wrong/missing state and replay cannot establish a
+  session. App allowlist denial shows restricted; no successful login claim.
+- Stop/restart the server: old cookies confer no authority. Connect again explicitly.
+- Confirm the browser receives no access/refresh token, device/profile/raw payload;
+  cookies are opaque HttpOnly SameSite=Lax. Do not copy response dumps into evidence.
+- P0 Now/Journey/Vault remain labelled fictional; provider data never enters their
+  counts, history or notes. No artwork/title is logged in server output.
+
+Synthetic coverage exercises 204, 401, 403, 429/Retry-After, malformed and unsupported
+items, expiry, PKCE replay, concurrent reads, and disconnect/Quiet races. Do not
+provoke actual rate limiting as a live test. Track the actual observed latency and
+interaction failures with redacted descriptions, browser version, viewport and SHA.
+
+## Handoff
+
+Report only: tested SHA, browser/viewport, consent success/failure, display and
+pause/skip/seek behavior, Quiet/Disconnect results, and rough latency. Historical
+storage, encrypted refresh tokens and public authentication are a separate slice.

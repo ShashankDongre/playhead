@@ -3,7 +3,7 @@
 A living record of a person through music.
 
 **Presence. Memory. Identity.** Album art, time, and human notes form a personal
-digital record room. Spotify is a future connector, not the identity or schema.
+digital record room. Spotify is an optional connector, not the identity or schema.
 
 ## Current scope
 
@@ -12,7 +12,12 @@ shelves, month/day navigation, stacked Journey, Vault, and record details.
 The [v0.2 experience revision](contracts/p0/experience-v0.2.md) records the user
 review that replaces the original long page and year-only control.
 ABOUT contains seven presence preview states and a snapshot restart action.
-No provider, database, OAuth, real listening data, or deployment is connected.
+The [v0.3 interaction revision](contracts/p0/experience-v0.3.md) removes nested
+Journey scrolling and preserves room navigation state. Vault has Kept/On Repeat
+views. The optional [P1-A local pilot](contracts/p1/local-presence-v0.1.md) adds
+`/live` with server-only Spotify OAuth and current playback. It is disabled until
+configured; no real account has been tested yet. No database, history ingestion,
+public access or deployment is connected.
 The branch/PR is a candidate until reviewed and merged; passing checks are evidence,
 not human admission. Repository privacy does not provide application authentication.
 
@@ -23,13 +28,26 @@ Use Node.js 24 (see `.nvmrc`) and npm. G0 requires no environment variables.
 ```sh
 npm ci
 npm run verify
-npm run dev
+npm run dev -- --hostname 127.0.0.1
 ```
 
-Open http://localhost:3000. `npm run verify` runs formatting, type checks, unit
-tests, tracked-file hygiene, and a production build. `npm start` serves that build.
+Open http://127.0.0.1:3000. `npm run verify` runs formatting, type checks, unit
+tests, tracked-file hygiene, a production build, and HTTP guards against that build. `npm start` serves that build.
+The HTTP check needs port 3000 free; stop your dev server before verification.
 Stage intended new files before the hygiene check: it checks Git's index, including
 staged additions. It does not scan ignored/untracked files or detect every secret.
+
+## Connect your Spotify locally
+
+Follow [the live setup and acceptance checklist](tests/contract/p1-live-acceptance.md).
+Create a Spotify developer app with redirect
+`http://127.0.0.1:3000/api/spotify/callback` and your account allowlisted. Set
+`PLAYHEAD_LOCAL_SPOTIFY=1` and `SPOTIFY_CLIENT_ID` in ignored `.env.local`, restart,
+then open `/live`. PKCE needs no Client Secret. The pilot requests only current
+playback, keeps its token in server memory for at most one hour, and provides Quiet
+and Disconnect. No refresh token or history is retained. Run one process bound to
+loopback; do not deploy or tunnel this pilot. Read the privacy explanation before
+consenting. Provider access and browser acceptance remain to be demonstrated.
 
 ## Structure and dependency direction
 
@@ -43,7 +61,7 @@ real implementation; the following future modules are a map, not existing code.
 | `tests/unit/`                           | Deterministic checker tests                    | G0                 |
 | `src/components/playhead/`              | Artwork-led interface                          | P0                 |
 | `src/lib/domain/`                       | Provider-neutral entities and invariants       | Deferred           |
-| `src/lib/connectors/spotify/`           | Server-only provider adapter                   | P1                 |
+| `src/lib/spotify/`                      | Local adapter, OAuth and explicit presence DTO | P1-A candidate     |
 | `src/lib/policy/`                       | Explicit authority and visibility decisions    | Before real data   |
 | `src/lib/projection/`                   | Allowlisted public view models                 | Before public data |
 | `src/lib/ledger/`                       | Provenanced, idempotent listening events       | P2                 |
@@ -108,7 +126,8 @@ the Cloud Browser still could not access localhost for the revised build. Follow
 [browser acceptance procedure](tests/contract/p0-browser-acceptance.md) before
 admitting the P0 implementation. Tests do not certify accessibility or visual quality.
 
-Next: complete P0 browser/visual acceptance, then review and admit the record room.
+Next: review v0.3 in the browser and run the private Spotify acceptance session;
+then admit the slice before persistent credentials or historical data.
 Later: Pulse → Memory → Vault → Journey → Time → Returned.
 Privacy and deletion are prerequisites, not features deferred until final launch.
 
