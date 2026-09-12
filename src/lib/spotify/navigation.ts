@@ -28,3 +28,17 @@ export function nearestPosition(coordinates: readonly number[], target: number) 
   }
   return selected;
 }
+
+/** Real time coordinates; a gap remains a gap, never invented listening. */
+export function timeWindow(items: ReadonlyArray<{ at: string }>) {
+  const dates = items.map(({ at }) => Date.parse(at)).filter(Number.isFinite);
+  return dates.length
+    ? { start: Math.min(...dates), end: Math.max(...dates) }
+    : { start: 0, end: 0 };
+}
+export function nearestTime(items: ReadonlyArray<{ at: string }>, target: number) {
+  return nearestPosition(
+    items.map(({ at }) => Date.parse(at)),
+    target,
+  );
+}

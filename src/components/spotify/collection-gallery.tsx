@@ -1,35 +1,21 @@
 "use client";
 
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
-import Image from "next/image";
-import type { CollectionKind, CollectionPage } from "@/lib/spotify/collection";
-import { dateMarkers, drawerAt, nearestPosition } from "@/lib/spotify/navigation";
-import { clock } from "@/lib/demo/room";
+import type { CollectionPage } from "@/lib/spotify/collection";
+import {
+  drawerAt,
+  nearestPosition,
+  nearestTime,
+  timeWindow,
+} from "@/lib/spotify/navigation";
+import { day, time, CollectionArtwork, RecordInspector } from "./record-details";
 
-const day = (at: string) =>
-  new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(at));
-const time = (at: string) =>
-  new Intl.DateTimeFormat("en-GB", {
-    hour: "2-digit",
-    minute: "2-digit",
-    timeZone: "UTC",
-  }).format(new Date(at));
-
-export function CollectionGallery({
+export function JourneyGallery({
   items,
-  kind,
   layout,
-  offset,
 }: {
   items: CollectionPage["items"];
-  kind: CollectionKind;
   layout: string;
-  offset: number;
 }) {
   const [position, setPosition] = useState(0);
   const [inspected, setInspected] = useState<number | null>(null);
@@ -37,7 +23,6 @@ export function CollectionGallery({
   const instrument = useRef<HTMLDivElement>(null);
   const cards = useRef<Array<HTMLElement | null>>([]);
   const anchors = useRef<Array<HTMLDivElement | null>>([]);
-  const dialog = useRef<HTMLDialogElement>(null);
   const opener = useRef<HTMLButtonElement | null>(null);
   const pendingJump = useRef<number | null>(null);
   const programmatic = useRef(false);
@@ -45,15 +30,42 @@ export function CollectionGallery({
   const [seekRevision, setSeekRevision] = useState(0);
   const drawer = drawerAt(items.length, position);
   const selected = items[drawer.index];
-  const markers = dateMarkers(items.slice(drawer.start, drawer.end));
-  const visibleMarkers = markers.filter(
-    (_, i) =>
-      i === 0 || i === markers.length - 1 || i % Math.ceil(markers.length / 4) === 0,
-  );
+  const window = timeWindow(items);
+  const selectedTime = selected ? Date.parse(selected.at) : 0;
+  const month = (at: string) =>
+    new Intl.DateTimeFormat("en-GB", {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(at));
+  const milestones = items
+    .slice(drawer.start, drawer.end)
+    .map((item, local) => ({
+      at: item.at,
+      index: drawer.start + local,
+    }))
+    .filter(
+      (_, local, all) => local === 0 || local === all.length - 1 || local % 4 === 0,
+    );
   const jump = (index: number) => {
     pendingJump.current = drawerAt(items.length, index).index;
     setPosition(pendingJump.current);
     setSeekRevision((n) => n + 1);
+  };
+  const timelineKey = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    const index =
+      event.key === "Home"
+        ? items.length - 1
+        : event.key === "End"
+          ? 0
+          : ["ArrowRight", "ArrowUp"].includes(event.key)
+            ? drawer.index - 1
+            : ["ArrowLeft", "ArrowDown"].includes(event.key)
+              ? drawer.index + 1
+              : null;
+    if (index === null) return;
+    event.preventDefault();
+    jump(index);
   };
   // Coordinate the real scroll owner, never scroll the whole document or seize wheel input.
   useLayoutEffect(() => {
@@ -84,7 +96,7 @@ export function CollectionGallery({
             stage.scrollTop +
             anchor.getBoundingClientRect().top -
             stage.getBoundingClientRect().top -
-            (instrument.current?.offsetHeight ?? 108) -
+            (instrument.current?.offsetHeight ?? 0) -
             12,
           behavior: "instant",
         });
@@ -116,7 +128,7 @@ export function CollectionGallery({
         const target =
           layout === "shelf"
             ? bounds.left + 2
-            : bounds.top + (instrument.current?.offsetHeight ?? 108) + 12;
+            : bounds.top + (instrument.current?.offsetHeight ?? 0) + 12;
         // End alignment still allows the final card to be selected when several fit.
         const end =
           layout === "shelf" &&
@@ -138,15 +150,6 @@ export function CollectionGallery({
       cancelAnimationFrame(frame);
     };
   }, [layout, drawer.start, drawer.end]);
-  useEffect(() => {
-    if (inspected === null) return;
-    const element = dialog.current;
-    element?.showModal();
-    return () => {
-      element?.close();
-      opener.current?.focus({ preventScroll: true });
-    };
-  }, [inspected]);
   if (!selected)
     return (
       <p className="collection-empty">
@@ -156,104 +159,117 @@ export function CollectionGallery({
   const inspectedItem = inspected === null ? null : items[inspected];
   return (
     <>
-      <div
-        ref={instrument}
-        className="time-instrument"
-        aria-label={kind === "vault" ? "Saved collection position" : "Listening timeline"}
-      >
-        <div className="instrument-caption">
-          <span>
-            {kind === "vault"
-              ? `DRAWER ${offset / 50 + 1} · ${drawer.start / 20 + 1}`
-              : "THROUGH THIS WINDOW"}
-          </span>
-          <time dateTime={selected.at}>
-            {day(selected.at)} <span>{time(selected.at)} UTC</span>
-          </time>
-          <span>
-            {drawer.index + 1} / {items.length} in this page
-          </span>
+      {layout === "shelf" && (
+        <div
+          ref={instrument}
+          className="journey-calendar"
+          aria-label="Listening timeline"
+        >
+          <div className="calendar-caption">
+            <strong>{month(selected.at)}</strong>
+            <time dateTime={selected.at}>
+              {day(selected.at)} · {time(selected.at)} UTC
+            </time>
+            <div className="collection-arrows">
+              <button
+                className="icon-button"
+                disabled={drawer.index === 0}
+                aria-label="Newer listen"
+                onClick={() => jump(drawer.index - 1)}
+              >
+                ←
+              </button>
+              <button
+                className="icon-button"
+                disabled={drawer.index === items.length - 1}
+                aria-label="Older listen"
+                onClick={() => jump(drawer.index + 1)}
+              >
+                →
+              </button>
+            </div>
+          </div>
+          <input
+            className="calendar-slider"
+            type="range"
+            min={window.start}
+            max={window.end}
+            step={1}
+            value={selectedTime}
+            disabled={window.start === window.end}
+            onKeyDown={timelineKey}
+            aria-label="Listening date and time"
+            aria-valuetext={`${day(selected.at)}, ${time(selected.at)} UTC`}
+            onChange={(event) => jump(nearestTime(items, Number(event.target.value)))}
+          />
+          <div className="calendar-ends">
+            <span>
+              {day(new Date(window.start).toISOString())} ·{" "}
+              {time(new Date(window.start).toISOString())}
+            </span>
+            <span>
+              {day(new Date(window.end).toISOString())} ·{" "}
+              {time(new Date(window.end).toISOString())}
+            </span>
+          </div>
         </div>
-        <input
-          className="time-ruler"
-          type="range"
-          min={0}
-          max={Math.max(0, items.length - 1)}
-          value={drawer.index}
-          disabled={items.length < 2}
-          aria-label={
-            kind === "vault" ? "Explore saved records" : "Explore listening records"
-          }
-          aria-valuetext={`${drawer.index + 1} of ${items.length}, ${day(selected.at)}, ${time(selected.at)} UTC`}
-          onChange={(event) => jump(Number(event.target.value))}
-        />
-        <div className="instrument-ends">
-          <span>{day(items[0].at)}</span>
-          <span>
-            Record position · {kind === "vault" ? "saved dates" : "played dates"}
-          </span>
-          <span>{day(items[items.length - 1].at)}</span>
-        </div>
-      </div>
-      <div className="drawer-tools">
-        <div className="date-stops" aria-label="Dates in this drawer">
-          {visibleMarkers.map((marker) => (
-            <button
-              key={marker.day}
-              onClick={() => jump(drawer.start + marker.index)}
-              aria-current={selected.at.slice(0, 10) === marker.day ? "date" : undefined}
-            >
-              {day(marker.day)}
-            </button>
-          ))}
-        </div>
-        <div className="collection-arrows">
-          <button
-            className="icon-button"
-            disabled={drawer.index === 0}
-            aria-label="Previous record"
-            onClick={() => jump(drawer.index - 1)}
-          >
-            ←
-          </button>
-          <button
-            className="icon-button"
-            disabled={drawer.index === items.length - 1}
-            aria-label="Next record"
-            onClick={() => jump(drawer.index + 1)}
-          >
-            →
-          </button>
-        </div>
-      </div>
+      )}
       <div
         className={layout === "stack" ? "collection-with-rail" : "collection-with-shelf"}
       >
         {layout === "stack" && (
-          <aside className="live-time-rail" aria-label="Current record in time">
-            <p className="eyebrow">
-              {kind === "vault" ? "SAVED TO YOUR SHELF" : "IN THE RECORD"}
-            </p>
-            <strong>{selected.at.slice(0, 4)}</strong>
+          <aside className="journey-milestones" aria-label="Listening chronology">
+            <strong>{month(selected.at)}</strong>
             <time dateTime={selected.at}>
-              {day(selected.at)}
-              <br />
-              {time(selected.at)} UTC
+              {day(selected.at)} · {time(selected.at)} UTC
             </time>
-            <input
-              className="vertical-ruler"
-              type="range"
-              min={0}
-              max={Math.max(0, items.length - 1)}
-              value={drawer.index}
-              disabled={items.length < 2}
-              aria-label="Vertical record position"
-              aria-valuetext={`${drawer.index + 1} of ${items.length}, ${day(selected.at)}, ${time(selected.at)} UTC`}
-              onChange={(event) => jump(Number(event.target.value))}
-            />
-            <span>
-              {String(drawer.index + 1).padStart(2, "0")} / {items.length}
-            </span>
+            <div className="milestone-track">
+              <input
+                className="calendar-slider vertical-calendar"
+                type="range"
+                min={window.start}
+                max={window.end}
+                step={1}
+                value={selectedTime}
+                disabled={window.start === window.end}
+                onKeyDown={timelineKey}
+                aria-label="Vertical listening date and time"
+                aria-valuetext={`${day(selected.at)}, ${time(selected.at)} UTC`}
+                onChange={(event) => jump(nearestTime(items, Number(event.target.value)))}
+              />
+              <ol>
+                {milestones.map(({ at, index }) => (
+                  <li
+                    key={index}
+                    data-current={
+                      index <= drawer.index &&
+                      !milestones.find((m) => m.index > index && m.index <= drawer.index)
+                    }
+                  >
+                    <button onClick={() => jump(index)}>
+                      <span>{day(at)}</span>
+                      <strong>{time(at)}</strong>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </div>
+            <div className="chronology-arrows">
+              <button
+                className="text-button"
+                disabled={drawer.index === 0}
+                onClick={() => jump(drawer.index - 1)}
+              >
+                ↑ Newer
+              </button>
+              <button
+                className="text-button"
+                disabled={drawer.index === items.length - 1}
+                onClick={() => jump(drawer.index + 1)}
+              >
+                Older ↓
+              </button>
+            </div>
           </aside>
         )}
         <div
@@ -284,10 +300,7 @@ export function CollectionGallery({
                   data-selected={index === drawer.index}
                 >
                   <div className="record-stamp">
-                    <span>
-                      {kind === "vault" ? "KEPT" : "PLAYED"} ·{" "}
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
+                    <span>PLAYED · {String(index + 1).padStart(2, "0")}</span>
                     <time dateTime={at}>
                       {day(at)} · {time(at)} UTC
                     </time>
@@ -326,17 +339,9 @@ export function CollectionGallery({
           disabled={drawer.start === 0}
           onClick={() => jump(drawer.start - 20)}
         >
-          ← Previous drawer
+          ← Newer listens
         </button>
-        <a
-          href={
-            kind === "vault"
-              ? "https://open.spotify.com/collection/tracks"
-              : "https://open.spotify.com/"
-          }
-          target="_blank"
-          rel="noreferrer"
-        >
+        <a href="https://open.spotify.com/" target="_blank" rel="noreferrer">
           Keep exploring in Spotify ↗
         </a>
         <button
@@ -344,90 +349,17 @@ export function CollectionGallery({
           disabled={drawer.end === items.length}
           onClick={() => jump(drawer.end)}
         >
-          Next drawer →
+          Older listens →
         </button>
       </div>
       {inspectedItem && (
-        <dialog
-          ref={dialog}
-          className="record-inspector"
-          aria-labelledby="inspected-title"
-          onCancel={() => setInspected(null)}
+        <RecordInspector
+          item={inspectedItem}
+          kind="recent"
           onClose={() => setInspected(null)}
-        >
-          <div className="inspector-top">
-            <span className="eyebrow">
-              {kind === "vault" ? "FROM YOUR VAULT" : "FROM YOUR JOURNEY"}
-            </span>
-            <button className="chip" autoFocus onClick={() => setInspected(null)}>
-              Close ×
-            </button>
-          </div>
-          <div className="inspector-body">
-            <a
-              href={inspectedItem.track.url}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Open record in Spotify"
-            >
-              <CollectionArtwork
-                key={inspectedItem.track.artwork}
-                src={inspectedItem.track.artwork}
-              />
-            </a>
-            <div>
-              <h2 id="inspected-title">{inspectedItem.track.title}</h2>
-              <p>{inspectedItem.track.artist}</p>
-              <dl>
-                <dt>Album</dt>
-                <dd>{inspectedItem.track.album}</dd>
-                <dt>{kind === "vault" ? "Saved in Spotify" : "Played at"}</dt>
-                <dd>
-                  {day(inspectedItem.at)} · {time(inspectedItem.at)} UTC
-                </dd>
-                <dt>Track length</dt>
-                <dd>{clock(inspectedItem.track.durationMs)}</dd>
-              </dl>
-              <p className="muted">
-                {kind === "vault"
-                  ? "A song you chose to keep. This is its saved date, not your first listen."
-                  : "One moment in Spotify’s recent drawer. Earlier listening may be missing."}
-              </p>
-              <a
-                className="spotify-attribution"
-                href={inspectedItem.track.url}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <Image
-                  src="/brand/spotify.svg"
-                  width={90}
-                  height={25}
-                  alt="Spotify"
-                  unoptimized
-                />
-                Open Spotify ↗
-              </a>
-            </div>
-          </div>
-        </dialog>
+          opener={opener.current}
+        />
       )}
     </>
-  );
-}
-function CollectionArtwork({ src }: { src: string | null }) {
-  const [failed, setFailed] = useState(false);
-  return src && !failed ? (
-    <Image
-      src={src}
-      width={600}
-      height={600}
-      alt="Album artwork"
-      unoptimized
-      referrerPolicy="no-referrer"
-      onError={() => setFailed(true)}
-    />
-  ) : (
-    <span className="live-no-art">Artwork unavailable</span>
   );
 }

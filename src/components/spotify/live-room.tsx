@@ -196,6 +196,7 @@ export function LiveRoom() {
       className="live-room"
       ref={room}
       data-view={view}
+      data-has-track={!!track}
       data-focus={focus && view === "now" && !!track}
     >
       <header className="live-header" hidden={focus && view === "now" && !!track}>
@@ -250,7 +251,7 @@ export function LiveRoom() {
               aria-pressed={focus}
               onClick={() => setFocus(!focus)}
             >
-              {focus ? "Exit focus · Esc" : "Focus ◇"}
+              {focus ? "Exit display mode · Esc" : "Display mode ◇"}
             </button>
           )}
           {connected && (

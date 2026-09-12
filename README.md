@@ -142,10 +142,14 @@ Privacy and deletion are prerequisites, not features deferred until final launch
 Framework reference: [Next.js installation](https://nextjs.org/docs/app/getting-started/installation).
 Open-source licensing and commercial distribution remain undecided.
 
-P1-C candidate: [Focus, time and the collection](contracts/p1/room-experience-v0.3.md)
-adds a centered cover stage, Focus/Escape, record information, a date scrubber and
-vertical time rail, and temporary Vault drawers with record inspection. Up to 20
-records are displayed per drawer, using the existing 50-item API page; switching
-drawers, scrubbing and inspection add no provider requests. No historical metrics
-or artist trivia are generated. The reported crxemulator hydration attributes are
-from a browser extension; disable the identified extension for a clean comparison.
+P1 baseline correction: [distinct rooms](contracts/p1/baseline-v0.4.md) supersedes
+P1-C's rejected shared presentation. Journey has a month/year heading and real
+listening-time navigation; Vault has its own saved-cover wall and record details.
+Normal Now sizes artwork from available stage space. Display mode is optional for
+an external screen. Provider access and retention are unchanged.
+
+The user requested this corrected baseline be merged before further expansion.
+Mechanical checks and merge status are recorded in PR #3 and Notion. The agent's
+Cloud Browser still rejects localhost with `ERR_BLOCKED_BY_CLIENT`; new visual
+and keyboard acceptance must not be described as passed. The reported
+crxemulator hydration attributes come from a browser extension, not this change.

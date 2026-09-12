@@ -7,8 +7,10 @@ import {
   drawerAt,
   dateMarkers,
   nearestPosition,
+  timeWindow,
+  nearestTime,
 } from "../../src/lib/spotify/navigation.ts";
-const { CollectionGallery } =
+const { JourneyGallery } =
   await import("../../src/components/spotify/collection-gallery.tsx");
 
 test("drawer boundaries cover every entry once, including the short last drawer", () => {
@@ -46,6 +48,8 @@ test("scroll selection uses measured coordinates and stable tie order", () => {
   assert.equal(nearestPosition([0, 100], 50), 0);
   assert.equal(nearestPosition([40], 0), 0);
 });
+const { VaultGallery } = await import("../../src/components/spotify/vault-gallery.tsx");
+
 const items = Array.from({ length: 50 }, (_, index) => ({
   at: "2024-06-03T10:00:00Z",
   track: {
@@ -57,45 +61,67 @@ const items = Array.from({ length: 50 }, (_, index) => ({
     durationMs: 180000,
   },
 }));
-test("collection SSR caps visible set, exposes temporal semantics, and is repeatable", () => {
-  const render = () =>
-    renderToStaticMarkup(
-      createElement(CollectionGallery, {
-        items,
-        kind: "vault",
-        layout: "stack",
-        offset: 50,
-      }),
-    );
+test("Vault is a saved cover wall, without Journey chronology or layout controls", () => {
+  const render = () => renderToStaticMarkup(createElement(VaultGallery, { items }));
   const html = render();
   assert.equal(html, render());
-  assert.equal((html.match(/class="live-record"/g) || []).length, 20);
-  assert.match(html, /DRAWER 2 · 1/);
-  assert.match(html, /Explore saved records/);
-  assert.match(html, /Vertical record position/);
-  assert.match(html, /saved dates/);
-  assert.match(html, /Artwork unavailable/);
-  assert.doesNotMatch(html, /Fictional record 20<|<dialog|crxemulator/);
+  assert.equal((html.match(/class="vault-record"/g) || []).length, 20);
+  assert.match(html, /Saved record collection/);
+  assert.match(html, /Record details/);
+  assert.match(html, /1–20 of 50 loaded/);
+  assert.doesNotMatch(
+    html,
+    /type="range"|Listening chronology|PLAYED|DRAWER|Fictional record 20</,
+  );
 });
-test("empty and single-record galleries have no invented timeline positions", () => {
+test("Journey exposes January and time milestones, only one time axis per layout", () => {
+  const january = items.slice(0, 3).map((item, index) => ({
+    ...item,
+    at: ["2026-01-01T00:01:00Z", "2026-01-01T00:00:00Z", "2025-12-31T23:59:00Z"][index],
+  }));
+  for (const layout of ["stack", "shelf"]) {
+    const render = () =>
+      renderToStaticMarkup(createElement(JourneyGallery, { items: january, layout }));
+    const html = render();
+    assert.equal(html, render());
+    assert.match(html, /January 2026/);
+    assert.equal((html.match(/type="range"/g) || []).length, 1);
+    assert.match(html, /1767225540000/);
+    assert.match(html, /1767225660000/);
+    assert.equal(html.includes("Listening chronology"), layout === "stack");
+    assert.doesNotMatch(
+      html,
+      /saved dates|Record position|DRAWER|Saved record collection/,
+    );
+  }
+});
+test("time selection uses actual dates and keeps gaps, ties and same-time events stable", () => {
+  const entries = [
+    "2026-01-01T00:01:00Z",
+    "2026-01-01T00:01:00Z",
+    "2025-12-01T12:00:00Z",
+  ].map((at) => ({ at }));
+  const window = timeWindow(entries);
+  assert.equal(window.start, Date.parse(entries[2].at));
+  assert.equal(window.end, Date.parse(entries[0].at));
+  assert.equal(nearestTime(entries, window.start), 2);
+  assert.equal(nearestTime(entries, window.end), 0);
+  assert.equal(nearestTime(entries, window.start - 1000), 2);
+  assert.equal(nearestTime(entries, (window.start + window.end) / 2), 0);
+  assert.deepEqual(timeWindow([]), { start: 0, end: 0 });
+});
+test("empty and same-time windows do not invent a time range", () => {
   const empty = renderToStaticMarkup(
-    createElement(CollectionGallery, {
-      items: [],
-      kind: "recent",
-      layout: "shelf",
-      offset: 0,
-    }),
+    createElement(JourneyGallery, { items: [], layout: "shelf" }),
   );
   assert.doesNotMatch(empty, /type="range"/);
-  const one = renderToStaticMarkup(
-    createElement(CollectionGallery, {
-      items: items.slice(0, 1),
-      kind: "recent",
-      layout: "shelf",
-      offset: 0,
-    }),
-  );
-  assert.match(one, /max="0" disabled=""/);
-  assert.match(one, /played dates/);
-  assert.doesNotMatch(one, /Vertical record position/);
+  for (const count of [1, 3]) {
+    const html = renderToStaticMarkup(
+      createElement(JourneyGallery, { items: items.slice(0, count), layout: "shelf" }),
+    );
+    assert.match(html, /disabled=""/);
+    assert.match(html, /June 2024/);
+    assert.equal((html.match(/class="live-record"/g) || []).length, count);
+    assert.doesNotMatch(html, /Vertical listening/);
+  }
 });

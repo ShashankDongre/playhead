@@ -2293,141 +2293,6 @@ img {
   font-size: 13px;
   margin: 6px 0 0;
 }
-.time-instrument {
-  position: sticky;
-  top: 0;
-  z-index: 30;
-  background: #101010;
-  border-top: 1px solid #303030;
-  border-bottom: 1px solid #252525;
-  padding: 14px 0 10px;
-  margin-top: 16px;
-}
-.instrument-caption,
-.instrument-ends {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  font-size: 11px;
-  color: #aaa;
-  font-variant-numeric: tabular-nums;
-}
-.instrument-caption > span:first-child {
-  letter-spacing: 0.13em;
-  font-size: 9px;
-}
-.instrument-caption time {
-  color: #f5f5f5;
-  font-size: 13px;
-}
-.instrument-caption time span {
-  color: #aaa;
-  margin-left: 8px;
-}
-.time-ruler {
-  appearance: none;
-  width: 100%;
-  height: 32px;
-  cursor: pointer;
-  margin: 4px 0;
-  background: repeating-linear-gradient(90deg, #444 0 1px, transparent 1px 14px) center /
-    100% 8px no-repeat;
-  accent-color: #eee;
-}
-.time-ruler::-webkit-slider-runnable-track {
-  height: 2px;
-  background: #666;
-}
-.time-ruler::-webkit-slider-thumb {
-  appearance: none;
-  width: 10px;
-  height: 22px;
-  margin-top: -10px;
-  border: 2px solid #101010;
-  border-radius: 4px;
-  background: #1ed760;
-  box-shadow: 0 0 0 1px #1ed760;
-}
-.time-ruler::-moz-range-track {
-  height: 2px;
-  background: #666;
-}
-.time-ruler::-moz-range-thumb {
-  width: 6px;
-  height: 18px;
-  border: 2px solid #101010;
-  border-radius: 4px;
-  background: #1ed760;
-}
-.instrument-ends {
-  font-size: 10px;
-}
-.drawer-tools {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin: 8px 0;
-}
-.date-stops {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-}
-.date-stops button {
-  background: transparent;
-  border: 0;
-  border-bottom: 1px solid transparent;
-  color: #999;
-  cursor: pointer;
-  min-height: 36px;
-  font-size: 11px;
-  padding: 4px;
-}
-.date-stops button[aria-current] {
-  color: #fff;
-  border-bottom-color: #1ed760;
-}
-.collection-with-rail {
-  display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
-  align-items: start;
-  gap: 20px;
-}
-.live-time-rail {
-  position: sticky;
-  top: 130px;
-  padding: 16px 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  color: #aaa;
-}
-.live-time-rail strong {
-  font-size: 38px;
-  color: #fff;
-  font-weight: 500;
-  letter-spacing: -0.06em;
-}
-.live-time-rail .eyebrow {
-  font-size: 9px;
-  line-height: 1.6;
-}
-.live-time-rail time,
-.live-time-rail > span {
-  font-size: 11px;
-  line-height: 1.7;
-  font-variant-numeric: tabular-nums;
-}
-.vertical-ruler {
-  writing-mode: vertical-lr;
-  direction: ltr;
-  height: clamp(80px, 20dvh, 220px);
-  width: 24px;
-  accent-color: #1ed760;
-  cursor: pointer;
-}
 .record-anchor {
   height: 0;
   pointer-events: none;
@@ -2640,14 +2505,385 @@ img {
   }
 }
 
-/* Keep scrolling records below the shared time instrument. */
+/* Baseline: time belongs to Journey, saved covers belong to Vault. */
+.live-collection {
+  padding: 8px 28px 24px;
+}
+.collection-heading h1 {
+  font-size: 28px;
+}
+.collection-heading .eyebrow {
+  display: none;
+}
+.collection-tools {
+  padding: 6px 0 12px;
+}
+.collection-tools > .text-button {
+  margin-left: auto;
+  font-size: 12px;
+}
+.collection-tools .coverage {
+  margin: 0;
+}
+.vault-motto {
+  font-size: 12px;
+}
+.journey-calendar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: #101010;
+  padding: 10px 0 14px;
+}
+.calendar-caption {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.calendar-caption > strong {
+  font-size: 24px;
+  font-weight: 500;
+}
+.calendar-caption > time {
+  font-size: 12px;
+  color: #aaa;
+}
+.calendar-caption .collection-arrows {
+  margin-left: auto;
+}
+.collection-arrows .icon-button {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+}
+.calendar-slider {
+  accent-color: #1ed760;
+  width: 100%;
+  height: 24px;
+  margin: 4px 0;
+  cursor: pointer;
+}
+.calendar-ends {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: #999;
+}
+.collection-with-rail {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  align-items: start;
+  gap: 24px;
+}
+.journey-milestones {
+  position: sticky;
+  top: 12px;
+  padding-top: 12px;
+  color: #aaa;
+}
+.journey-milestones > strong {
+  display: block;
+  color: #fff;
+  font-size: 25px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.journey-milestones > time {
+  display: block;
+  font-size: 11px;
+  margin: 8px 0 20px;
+}
+.milestone-track {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+}
+.vertical-calendar {
+  writing-mode: vertical-lr;
+  direction: rtl;
+  width: 18px;
+  height: auto;
+  min-height: 160px;
+  margin: 0;
+}
+.milestone-track ol {
+  list-style: none;
+  padding: 0 0 0 16px;
+  margin: 0;
+  border-left: 1px solid #393939;
+  flex: 1;
+}
+.milestone-track li {
+  position: relative;
+  margin: 0 0 12px;
+}
+.milestone-track li::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #555;
+  position: absolute;
+  top: 15px;
+  left: -20px;
+}
+.milestone-track li[data-current="true"]::before {
+  background: #1ed760;
+  box-shadow: 0 0 0 4px #1ed76020;
+}
+.milestone-track button {
+  background: none;
+  border: 0;
+  color: #999;
+  padding: 4px 0;
+  text-align: left;
+  cursor: pointer;
+  min-height: 44px;
+}
+.milestone-track button span {
+  display: block;
+  font-size: 10px;
+}
+.milestone-track button strong {
+  font-size: 15px;
+  font-weight: 500;
+}
+.milestone-track li[data-current="true"] button {
+  color: #fff;
+}
+.chronology-arrows {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.chronology-arrows button {
+  font-size: 12px;
+}
 .collection-with-rail .live-history-stack .live-record {
-  top: 130px;
+  top: 12px;
+}
+.live-history-stack .live-record img {
+  max-width: min(100%, 51dvh, 620px);
+}
+.live-covers .live-record {
+  flex-basis: clamp(200px, min(29vw, calc(100dvh - 330px)), 420px);
+}
+.live-covers .record-stamp > span {
+  display: none;
+}
+.archive-note {
+  margin-top: 20px;
+  padding: 16px 0;
+  border-top: 1px solid #252525;
+}
+.archive-note h2 {
+  font-size: 15px;
+}
+.archive-note p,
+.archive-note a {
+  font-size: 12px;
+}
+.vault-shelf-caption {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 4px 0 12px;
+  font-size: 12px;
+  color: #aaa;
+}
+.vault-shelf-caption > span:first-child {
+  color: #eee;
+}
+.vault-shelf-caption > span:nth-child(2) {
+  margin-left: auto;
+}
+.vault-cover-wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 28px 20px;
+}
+.vault-record {
+  min-width: 0;
+}
+.vault-record a {
+  color: inherit;
+  text-decoration: none;
+}
+.vault-record img,
+.vault-record .live-no-art {
+  display: grid;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 8px;
+}
+.vault-record h2 {
+  font-size: 16px;
+  line-height: 1.3;
+  margin: 12px 0 4px;
+  overflow-wrap: anywhere;
+}
+.vault-record p {
+  font-size: 12px;
+  color: #aaa;
+  margin: 0;
+}
+.vault-record .inspect-record {
+  font-size: 11px;
+  padding-top: 4px;
+  min-height: 36px;
+}
+.vault-spotify-link {
+  display: block;
+  color: #aaa;
+  font-size: 12px;
+  margin: 24px 0;
+}
+/* Size the cover from the remaining stage, not a second viewport estimate. */
+.live-room[data-view="now"][data-has-track="true"] .live-stage {
+  display: flex;
+  flex-direction: column;
+}
+.live-toolbar {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 4px 24px;
+}
+.live-room[data-has-track="true"] .live-scene {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 350px;
+  display: grid;
+  grid-template-rows: minmax(120px, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 28px 16px;
+}
+.live-room[data-has-track="true"] .live-art {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+}
+.live-room[data-has-track="true"] .live-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.live-room[data-focus="true"][data-has-track="true"] .live-scene {
+  height: auto;
+}
+.live-copy {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 1fr) 150px;
+  gap: 24px;
+  align-items: end;
+}
+.live-title h1 {
+  font-size: clamp(18px, 1.7vw, 28px);
+}
+.live-title .eyebrow {
+  margin: 0;
+}
+.live-transport .spotify-attribution {
+  margin-top: 8px;
+  font-size: 12px;
+}
+.liner-notes {
+  border: 0;
+  padding: 0;
+}
+.liner-notes[open] {
+  position: absolute;
+  z-index: 6;
+  right: 0;
+  bottom: 0;
+  width: min(340px, 100%);
+  background: #181818;
+  border: 1px solid #444;
+  padding: 12px 20px;
+  border-radius: 12px;
+  max-height: 55dvh;
+  overflow: auto;
 }
 @media (max-width: 760px) {
-  .collection-with-rail .live-history-stack .live-record,
-  .live-time-rail {
-    top: 150px;
+  .collection-with-rail {
+    grid-template-columns: 105px minmax(0, 1fr);
+    gap: 12px;
+  }
+  .journey-milestones > strong {
+    font-size: 19px;
+  }
+  .journey-milestones > time {
+    font-size: 10px;
+  }
+  .milestone-track {
+    gap: 6px;
+  }
+  .milestone-track ol {
+    padding-left: 10px;
+  }
+  .milestone-track li::before {
+    left: -14px;
+  }
+  .milestone-track button span {
+    font-size: 9px;
+  }
+  .calendar-caption {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .calendar-caption > strong {
+    font-size: 21px;
+  }
+  .calendar-caption > time {
+    font-size: 10px;
+  }
+  .live-collection {
+    padding: 8px 14px 20px;
+  }
+  .vault-cover-wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 12px;
+  }
+  .vault-record h2 {
+    font-size: 14px;
+  }
+  .vault-record img {
+    border-radius: 4px;
+  }
+  .live-copy {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .live-room[data-has-track="true"] .live-scene {
+    height: auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 18px;
+  }
+  .live-room[data-has-track="true"] .live-art {
+    height: auto;
+    width: min(100%, 48dvh);
+    align-self: center;
+  }
+  .live-room[data-focus="true"][data-has-track="true"] .live-scene {
+    height: auto;
+  }
+  .liner-notes {
+    width: 100%;
+  }
+  .liner-notes[open] {
+    position: static;
+    width: auto;
+    max-height: none;
+  }
+  .chronology-arrows {
+    flex-direction: column;
+    gap: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {

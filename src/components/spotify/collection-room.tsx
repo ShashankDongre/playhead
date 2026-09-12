@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { CollectionGallery } from "./collection-gallery";
+import { JourneyGallery } from "./collection-gallery";
+import { VaultGallery } from "./vault-gallery";
 import type { CollectionKind, CollectionPage } from "@/lib/spotify/collection";
 
 export function CollectionRoom({
@@ -87,6 +88,7 @@ export function CollectionRoom({
   return (
     <section
       className="live-collection"
+      data-kind={kind}
       hidden={!active}
       aria-label={kind === "recent" ? "Recent Spotify listening" : "Spotify Liked Songs"}
     >
@@ -116,27 +118,26 @@ export function CollectionRoom({
         </a>
       </div>
       <div className="collection-tools">
-        <div className="segmented" aria-label="Collection layout">
-          <button aria-pressed={layout === "stack"} onClick={() => setLayout("stack")}>
-            Stack ↕
-          </button>
-          <button aria-pressed={layout === "shelf"} onClick={() => setLayout("shelf")}>
-            Shelf ↔
-          </button>
-        </div>
+        {kind === "recent" ? (
+          <div className="segmented" aria-label="Journey layout">
+            <button aria-pressed={layout === "stack"} onClick={() => setLayout("stack")}>
+              Timeline ↕
+            </button>
+            <button aria-pressed={layout === "shelf"} onClick={() => setLayout("shelf")}>
+              Covers ↔
+            </button>
+          </div>
+        ) : (
+          <p className="coverage">Liked Songs · Saved by you</p>
+        )}
         <button
-          className="chip"
+          className="text-button"
           disabled={busy || !ready}
           onClick={() => setRevision((n) => n + 1)}
         >
-          {busy ? "Opening…" : ready ? "Refresh" : "Snapshot held"}
+          {busy ? "Opening…" : "Refresh"}
         </button>
       </div>
-      <p className="coverage">
-        {kind === "recent"
-          ? "Recent tracks supplied by Spotify · Up to 50 · Not your lifetime archive"
-          : "Liked Songs · Temporary view of your saved collection"}
-      </p>
       {page?.state === "scope-required" ? (
         <div className="collection-empty">
           <h2>Bring your collection in.</h2>
@@ -151,13 +152,15 @@ export function CollectionRoom({
         </div>
       ) : page?.state === "ready" ? (
         <>
-          <CollectionGallery
-            key={`${offset}:${page.observedAt}`}
-            items={page.items}
-            kind={kind}
-            layout={layout}
-            offset={offset}
-          />
+          {kind === "vault" ? (
+            <VaultGallery key={`${offset}:${page.observedAt}`} items={page.items} />
+          ) : (
+            <JourneyGallery
+              key={`${offset}:${page.observedAt}`}
+              items={page.items}
+              layout={layout}
+            />
+          )}
           {kind === "vault" && (
             <div className="collection-pagination">
               <button
@@ -197,12 +200,12 @@ export function CollectionRoom({
       )}
       {kind === "recent" && (
         <aside className="archive-note">
-          <h2>The years before this?</h2>
+          <h2>About this listening window</h2>
           <p>
-            Spotify’s recent feed is a window, not your entire past. Request{" "}
-            <strong>Extended Streaming History</strong> in your Spotify privacy settings.
-            Importing that archive is the next stage; this build does not import files
-            yet.
+            Up to 50 recent tracks are available here. Earlier years are not connected
+            yet. Request <strong>Extended Streaming History</strong> in your Spotify
+            privacy settings. Importing that archive is the next stage; this build does
+            not import files yet.
           </p>
           <a
             href="https://www.spotify.com/account/privacy/"

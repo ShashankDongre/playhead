@@ -159,3 +159,35 @@ layouts on P1-B. The following are new candidate checks, not yet browser-certifi
   ID bekkpoinfafbjglppgdobfdeckghdhlo, disable that extension and reload /live.
   If any hydration warning remains without it, capture the new diff. Do not add
   suppressHydrationWarning to conceal an unexplained mismatch.
+
+## Baseline v0.4 correction — supersedes P1-C visual expectations
+
+The user rejected P1-C's visually identical Journey/Vault and control-heavy layout.
+Merge authorization is explicit; browser acceptance remains separate from that merge.
+
+- [ ] Normal desktop Now: whole cover, title, artist, progress and attribution are
+      visible together without scrolling at 1440×900 and 1366×768. Opening record
+      information should not push the artwork out of view. Long titles remain readable.
+- [ ] Display mode: optional for an external screen; Escape returns navigation and
+      focus. This mode is not required to get the normal immersive layout.
+- [ ] Journey Timeline: only the vertical time axis is present, with full month/year
+      heading and dated milestones. Newer is above older. Scroll and milestone
+      selection remain synchronized; first/last and 20/21/40/41 are reachable.
+- [ ] Journey Covers: only the horizontal time axis is present, from oldest at left
+      to newest at right. Keyboard arrows cross actual events, Home selects oldest,
+      End selects newest. Same-time events remain reachable by record arrows.
+- [ ] A same-day recent window shows its actual day/times, not fabricated January
+      or multi-year data. Synthetic January/year-boundary tests cover longer windows.
+- [ ] Vault: cover wall, saved-record details, no time slider, milestones or layout
+      toggle. Local previous/next covers traverse the loaded page; provider page
+      navigation still reaches later Liked Songs subject to existing backoff.
+- [ ] Record details: Escape/Close restores opener focus; Quiet/disconnect/expiry
+      removes it. Missing artwork has a readable fallback.
+- [ ] At 390px and 200% zoom, content remains reachable with natural scrolling.
+      Reduced motion removes sticky-card motion; both orientations remain usable.
+- [ ] No new provider requests from time controls, local saved-cover pagination,
+      inspection or Display mode. Existing privacy/rate acceptance above still applies.
+
+Cloud Browser retry for the running local server returned ERR_BLOCKED_BY_CLIENT.
+No rendered verification is claimed for this correction. User screenshots document
+regressions in P1-C; they do not certify this new version.
