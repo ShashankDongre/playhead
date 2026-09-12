@@ -170,3 +170,19 @@ by saved date, artist or album. **On repeat is picked by you**, not Spotify's pl
 or calculated listening frequency. Mark a loaded song to include it for this visit.
 Picks clear on leaving Vault, collection expiry, refresh/page change or disconnect.
 No storage, requests, scopes or public sharing were added. See `contracts/p1/room-v0.6.md`.
+
+### Immersive Now (v0.7)
+
+The live room restores neutral blacks, white type and green accents. Normal Now
+places large artwork and song details on the left; Pulse occupies the right and
+shows estimated remaining track time from the same snapshot. No extra Spotify
+requests or storage are involved. Normal desktop Now targets one viewport without
+scrolling. Owner controls, including optional Display mode, are in About; Now has
+no footer or owner toolbar. Small/zoomed screens preserve access through reflow.
+
+The implementation remains at `/live`, private on this computer. A future public
+`shashank.music` needs an explicit visitor projection and deployment. The next
+universe layer should distinguish transient presence, durable user curation, and
+public facts with source/coverage/expiry. Redis is optional future shared caching,
+not the archive; no new infrastructure has been added. See
+`contracts/p1/immersive-now-v0.7.md`.

@@ -226,3 +226,21 @@ Rendered checks remain pending where Cloud Browser blocks localhost access.
 
 Supported Cloud Browser navigation was attempted against the running local server
 on 2026-09-12 and returned ERR_BLOCKED_BY_CLIENT. Rendered acceptance remains pending.
+
+## v0.7 — One-screen Now and Pulse
+
+- [ ] Desktop at 1280×720, 1366×768 and 1920×1080, 100% zoom: no Now scrolling;
+      complete artwork and left-aligned title/artist/album; Pulse on the right.
+- [ ] Footer and owner toolbar are absent from normal Now. About exposes Quiet,
+      Disconnect and optional Display mode; Escape returns focus to Now navigation.
+- [ ] Long title/credits preserve layout; full values remain accessible in DOM and
+      hover titles. Provider artwork is whole and unchanged, attribution visible.
+- [ ] Pulse countdown closely matches the same progress snapshot, freezes on pause,
+      and disappears on stale/Quiet/disconnect. Fresh signal is not an audio beat.
+- [ ] Narrow view reflows Pulse below metadata. Short/zoomed windows allow access
+      through scrolling; no nested scroll area in artist text.
+- [ ] Reduced motion disables the snapshot signal. No extra network request is
+      produced by Pulse or its one-second display updates.
+
+Cloud Browser localhost access remains blocked in this environment; these rendered
+checks must not be represented as passed based on unit or HTTP tests.

@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { CollectionRoom } from "./collection-room";
 import { RoomAbout } from "./room-about";
+import { LivePulse } from "./live-pulse";
 import { estimateProgress, type LivePresence } from "@/lib/spotify/presence";
 import { clock } from "@/lib/demo/room";
 const labels = {
@@ -31,7 +32,10 @@ export function LiveRoom() {
     document.addEventListener("keydown", escape);
     return () => {
       document.removeEventListener("keydown", escape);
-      focusButton.current?.focus();
+      (
+        focusButton.current ??
+        room.current?.querySelector<HTMLButtonElement>(".live-nav [aria-current]")
+      )?.focus();
     };
   }, [focus]);
   const [view, setView] = useState("now");
@@ -243,14 +247,17 @@ export function LiveRoom() {
         </button>
       </header>
       <main className="live-stage" ref={stage}>
-        <div className="live-toolbar">
+        <div className="live-toolbar" hidden={view === "now" && !focus}>
           <span className="eyebrow">PRIVATE · READ ONLY</span>
-          {view === "now" && track && (
+          {(view === "about" || focus) && track && (
             <button
               ref={focus ? exitFocusButton : focusButton}
               className="chip focus-toggle"
               aria-pressed={focus}
-              onClick={() => setFocus(!focus)}
+              onClick={() => {
+                setView("now");
+                setFocus(!focus);
+              }}
             >
               {focus ? "Exit display mode · Esc" : "Display mode ◇"}
             </button>
@@ -318,9 +325,13 @@ export function LiveRoom() {
                     {labels[snapshot!.state]}
                   </p>
                   <a href={track.url} target="_blank" rel="noreferrer">
-                    <h1>{track.title}</h1>
-                    <p className="hero-artist">{track.artist}</p>
-                    <p className="muted">{track.album}</p>
+                    <h1 title={track.title}>{track.title}</h1>
+                    <p className="hero-artist" title={track.artist}>
+                      {track.artist}
+                    </p>
+                    <p className="muted" title={track.album}>
+                      {track.album}
+                    </p>
                   </a>
                 </div>
                 <div className="live-transport">
@@ -342,6 +353,12 @@ export function LiveRoom() {
                   </a>
                 </div>
               </div>
+              {view === "now" && (
+                <LivePulse
+                  key={`${track.url}:${snapshot!.observedAt}`}
+                  snapshot={snapshot!}
+                />
+              )}
             </>
           ) : (
             <div className="live-welcome">
@@ -414,7 +431,7 @@ export function LiveRoom() {
         )}
         <RoomAbout hidden={view !== "about"} state={snapshot?.state ?? "loading"} />
       </main>
-      <footer className="live-footer" hidden={focus && view === "now" && !!track}>
+      <footer className="live-footer" hidden={view === "now"}>
         Private session · Temporary snapshots.{" "}
         <span>Listen in Spotify · Be here in PLAYHEAD.</span>
       </footer>
