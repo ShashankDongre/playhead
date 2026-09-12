@@ -19,7 +19,9 @@ import {
 
 type Pack = typeof fixture;
 type Overlay =
-  { kind: "record"; track: Track; cited?: string } | { kind: "listening" } | null;
+  | { kind: "record"; track: Track; cited?: string; opener: HTMLElement }
+  | { kind: "listening"; opener: HTMLElement }
+  | null;
 type Anchor = { revision: number; at: number } | null;
 const labels: Record<string, string> = {
   playing: "Playing in demo",
@@ -142,6 +144,15 @@ function TimeRail({
           aria-label="Explore year"
           aria-valuetext={`${year ?? lastYear} — recorded listening`}
           onChange={(event) => onSelect(Number(event.target.value))}
+          onPointerUp={(event) => onSelect(Number(event.currentTarget.value))}
+          onKeyDown={(event) => {
+            // A native range emits no change if Home/End selects its current value.
+            // NOW is a different mode even when the thumb already sits at lastYear.
+            if (event.key === "Home" || event.key === "End") {
+              event.preventDefault();
+              onSelect(event.key === "Home" ? firstYear : lastYear);
+            }
+          }}
         />
         <div className="range-years" aria-hidden="true">
           <span>{firstYear}</span>
@@ -164,17 +175,17 @@ function Dialog({
   onClose,
   title,
   immersive,
+  opener,
 }: {
   children: ReactNode;
   onClose: () => void;
   title: string;
   immersive?: boolean;
+  opener: HTMLElement;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const dialog = ref.current!;
-    const opener =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const overflow = document.body.style.overflow;
     dialog.showModal();
     document.body.style.overflow = "hidden";
@@ -182,10 +193,10 @@ function Dialog({
       dialog.close();
       document.body.style.overflow = overflow;
       // The listening opener can disappear when its snapshot becomes stale.
-      const target = opener?.isConnected ? opener : document.getElementById("room-title");
+      const target = opener.isConnected ? opener : document.getElementById("room-title");
       target?.focus({ preventScroll: true });
     };
-  }, []);
+  }, [opener]);
   return (
     <dialog
       ref={ref}
@@ -263,8 +274,8 @@ export function RecordRoom({ pack }: { pack: Pack }) {
     setScenarioId(id);
     setRevision((n) => n + 1);
   };
-  const openRecord = (track: Track, cited?: string) =>
-    setOverlay({ kind: "record", track, cited });
+  const openRecord = (track: Track, opener: HTMLElement, cited?: string) =>
+    setOverlay({ kind: "record", track, cited, opener });
   const progressProps = {
     snapshot,
     asOf: pack.demo.asOf,
@@ -307,7 +318,9 @@ export function RecordRoom({ pack }: { pack: Pack }) {
                       <button
                         className="art-button"
                         aria-label={`Open listening view: ${heroTrack.title}`}
-                        onClick={() => setOverlay({ kind: "listening" })}
+                        onClick={(event) =>
+                          setOverlay({ kind: "listening", opener: event.currentTarget })
+                        }
                       >
                         <Artwork key={heroTrack.id} track={heroTrack} priority />
                       </button>
@@ -334,14 +347,16 @@ export function RecordRoom({ pack }: { pack: Pack }) {
                     <div className="hero-actions">
                       <button
                         className="text-button"
-                        onClick={() => openRecord(heroTrack)}
+                        onClick={(event) => openRecord(heroTrack, event.currentTarget)}
                       >
                         Inside this record <span aria-hidden="true">↗</span>
                       </button>
                       {canListen && (
                         <button
                           className="text-button"
-                          onClick={() => setOverlay({ kind: "listening" })}
+                          onClick={(event) =>
+                            setOverlay({ kind: "listening", opener: event.currentTarget })
+                          }
                         >
                           Listening view <span aria-hidden="true">↗</span>
                         </button>
@@ -431,7 +446,7 @@ export function RecordRoom({ pack }: { pack: Pack }) {
                       <button
                         className="trail-record"
                         data-play-id={play.id}
-                        onClick={() => openRecord(track)}
+                        onClick={(event) => openRecord(track, event.currentTarget)}
                         aria-label={`View ${track.title}, ${track.artist}, ${play.playedAt.slice(11, 16)} UTC`}
                       >
                         <Artwork track={track} />
@@ -457,7 +472,13 @@ export function RecordRoom({ pack }: { pack: Pack }) {
                     <button
                       className="art-button"
                       aria-label={`View returned record: ${currentTrack.title}`}
-                      onClick={() => openRecord(currentTrack, returned.previous.id)}
+                      onClick={(event) =>
+                        openRecord(
+                          currentTrack,
+                          event.currentTarget,
+                          returned.previous.id,
+                        )
+                      }
                     >
                       <Artwork track={currentTrack} />
                     </button>
@@ -472,7 +493,13 @@ export function RecordRoom({ pack }: { pack: Pack }) {
                     </p>
                     <button
                       className="text-button"
-                      onClick={() => openRecord(currentTrack, returned.previous.id)}
+                      onClick={(event) =>
+                        openRecord(
+                          currentTrack,
+                          event.currentTarget,
+                          returned.previous.id,
+                        )
+                      }
                     >
                       Previous recorded listen:
                       <br />
@@ -492,7 +519,7 @@ export function RecordRoom({ pack }: { pack: Pack }) {
                       return (
                         <button
                           key={trackId}
-                          onClick={() => openRecord(track)}
+                          onClick={(event) => openRecord(track, event.currentTarget)}
                           className="repeat-record"
                         >
                           <Artwork track={track} />
@@ -545,7 +572,7 @@ export function RecordRoom({ pack }: { pack: Pack }) {
                   <button
                     key={item.trackId}
                     className="vault-record"
-                    onClick={() => openRecord(track)}
+                    onClick={(event) => openRecord(track, event.currentTarget)}
                     aria-label={`View saved record: ${track.title}, ${track.artist}`}
                   >
                     <Artwork track={track} />
@@ -611,6 +638,7 @@ export function RecordRoom({ pack }: { pack: Pack }) {
       </div>
       {overlay?.kind === "record" && (
         <Dialog
+          opener={overlay.opener}
           title={`Record details: ${overlay.track.title}`}
           onClose={() => setOverlay(null)}
         >
@@ -618,7 +646,12 @@ export function RecordRoom({ pack }: { pack: Pack }) {
         </Dialog>
       )}
       {overlay?.kind === "listening" && currentTrack && (
-        <Dialog immersive title="Listening view" onClose={() => setOverlay(null)}>
+        <Dialog
+          immersive
+          opener={overlay.opener}
+          title="Listening view"
+          onClose={() => setOverlay(null)}
+        >
           <div className="listening-view">
             <p className="demo-label">{pack.demo.label}</p>
             <Artwork track={currentTrack} priority />
