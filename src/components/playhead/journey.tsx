@@ -28,8 +28,8 @@ export function Journey({
   asOf: string;
   onOpen: OpenRecord;
 }) {
-  const [period, setPeriod] = useState<Period>({ kind: "recent" });
-  const [layout, setLayout] = useState("shelf");
+  const [period, setPeriod] = useState<Period>({ kind: "all" });
+  const [layout, setLayout] = useState("stack");
   const selected = timelinePlays(plays, period);
   const first = monthIndex(start);
   const last = monthIndex(asOf);
@@ -55,10 +55,7 @@ export function Journey({
           </button>
         </div>
       </div>
-      <details className="journey-filters">
-        <summary>
-          Explore a month or day <span aria-hidden="true">⌄</span>
-        </summary>
+      <div className="journey-filters" aria-label="Explore a month or day">
         <div className="time-console">
           <div className="period-presets">
             <button
@@ -121,7 +118,7 @@ export function Journey({
             />
           </label>
         </div>
-      </details>
+      </div>
       <p className="selection-status coverage" role="status">
         {selected.length} recorded listens · {label} · Partial sample history · UTC
       </p>
@@ -239,7 +236,20 @@ function RecordStack({
   return (
     <div className="stack-layout">
       <aside className="chronology" aria-label="Chronological position">
-        <p className="eyebrow">IN THE RECORD</p>
+        <p className="eyebrow">THROUGH THE YEARS</p>
+        <nav className="year-markers" aria-label="Jump to recorded year">
+          {[...new Set(plays.map((play) => play.playedAt.slice(0, 4)))].map((year) => (
+            <button
+              key={year}
+              aria-current={plays[active].playedAt.startsWith(year) ? "date" : undefined}
+              onClick={() =>
+                jump(plays.findIndex((play) => play.playedAt.startsWith(year)))
+              }
+            >
+              {year}
+            </button>
+          ))}
+        </nav>
         <p className="rail-date">{dateLabel(plays[active].playedAt)}</p>
         <span className="coverage">
           {active + 1} / {plays.length} records

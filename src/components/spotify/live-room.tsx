@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { CollectionRoom } from "./collection-room";
 import { estimateProgress, type LivePresence } from "@/lib/spotify/presence";
 import { clock } from "@/lib/demo/room";
 const labels = {
@@ -17,6 +18,31 @@ const labels = {
   unsupported: "Nothing to display right now",
 };
 export function LiveRoom() {
+  const [view, setView] = useState("now");
+  const [fullscreen, setFullscreen] = useState(false);
+  const [screenNotice, setScreenNotice] = useState("");
+  const room = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    stage.current?.scrollTo({ top: 0, behavior: "instant" });
+  }, [view]);
+  useEffect(() => {
+    const update = () => setFullscreen(document.fullscreenElement === room.current);
+    document.addEventListener("fullscreenchange", update);
+    return () => document.removeEventListener("fullscreenchange", update);
+  }, []);
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else if (room.current?.requestFullscreen) await room.current.requestFullscreen();
+      else throw new Error("Fullscreen unavailable");
+      setScreenNotice("");
+    } catch {
+      setScreenNotice(
+        "Fullscreen is unavailable here. You can still use the room, or press F11 in your desktop browser.",
+      );
+    }
+  };
   const [snapshot, setSnapshot] = useState<LivePresence | null>(null);
   const [revision, setRevision] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -148,19 +174,52 @@ export function LiveRoom() {
   const connected =
     snapshot && !["disconnected", "unconfigured"].includes(snapshot.state);
   return (
-    <div className="live-room">
+    <div className="live-room" ref={room} data-view={view}>
       <header className="live-header">
         <a className="wordmark" href="/">
           ◒ PLAYHEAD
         </a>
-        <span className="private-badge">PRIVATE SESSION</span>
-        <a className="text-button" href="/">
-          Back to the record room ↗
-        </a>
+        <nav
+          className="live-nav"
+          aria-label="Your private room"
+          onKeyDown={(event) => {
+            const views = ["now", "journey", "vault", "about"];
+            const at = views.indexOf(view);
+            const next =
+              event.key === "ArrowRight"
+                ? (at + 1) % 4
+                : event.key === "ArrowLeft"
+                  ? (at + 3) % 4
+                  : event.key === "Home"
+                    ? 0
+                    : event.key === "End"
+                      ? 3
+                      : -1;
+            if (next < 0) return;
+            event.preventDefault();
+            setView(views[next]);
+            event.currentTarget
+              .querySelectorAll<HTMLButtonElement>("button")
+              [next].focus();
+          }}
+        >
+          {["now", "journey", "vault", "about"].map((item) => (
+            <button
+              key={item}
+              aria-current={view === item ? "page" : undefined}
+              onClick={() => setView(item)}
+            >
+              {item[0].toUpperCase() + item.slice(1)}
+            </button>
+          ))}
+        </nav>
+        <button className="chip" onClick={toggleFullscreen}>
+          {fullscreen ? "Exit fullscreen ↙" : "Fullscreen ↗"}
+        </button>
       </header>
-      <main className="live-stage">
+      <main className="live-stage" ref={stage}>
         <div className="live-toolbar">
-          <span className="eyebrow">YOUR LISTENING ROOM</span>
+          <span className="eyebrow">PRIVATE · READ ONLY</span>
           {connected && (
             <div>
               <button
@@ -180,6 +239,11 @@ export function LiveRoom() {
             </div>
           )}
         </div>
+        {screenNotice && (
+          <p className="live-notice" role="status">
+            {screenNotice}
+          </p>
+        )}
         {retryAction && (
           <p className="live-notice" role="alert">
             Could not confirm the change with the server. This tab has hidden the snapshot
@@ -196,7 +260,7 @@ export function LiveRoom() {
             and user allowlist. No new connection was confirmed.
           </p>
         )}
-        <div className="live-scene" data-state={snapshot?.state}>
+        <div className="live-scene" hidden={view !== "now"} data-state={snapshot?.state}>
           {track ? (
             <>
               <a
@@ -222,7 +286,7 @@ export function LiveRoom() {
                   <p className="hero-artist">{track.artist}</p>
                   <p className="muted">{track.album}</p>
                 </a>
-                <LiveProgress snapshot={snapshot!} />
+                {view === "now" && <LiveProgress snapshot={snapshot!} />}
                 <a
                   className="spotify-attribution"
                   href={track.url}
@@ -268,6 +332,11 @@ export function LiveRoom() {
                         ? "This pilot displays music tracks. Ads, local files and other content stay private."
                         : "Play something in Spotify. Let its artwork fill this space."}
               </p>
+              {!connected && (
+                <button className="text-button" onClick={() => setView("about")}>
+                  Connection setup & privacy
+                </button>
+              )}
               {!connected && snapshot && (
                 <form action="/api/spotify/connect" method="post">
                   <button
@@ -281,14 +350,35 @@ export function LiveRoom() {
             </div>
           )}
         </div>
-        <details
-          className="live-privacy"
-          open={snapshot?.state === "unconfigured" || snapshot?.state === "disconnected"}
-        >
-          <summary>About this private session & setup</summary>
+        {connected &&
+        !["quiet", "error", "restricted", "rate-limited"].includes(snapshot.state) &&
+        !busy &&
+        !retryAction ? (
+          <>
+            <CollectionRoom kind="recent" active={view === "journey"} />
+            <CollectionRoom kind="vault" active={view === "vault"} />
+          </>
+        ) : (
+          (view === "journey" || view === "vault") && (
+            <div className="collection-empty">
+              <h1>
+                {snapshot?.state === "quiet"
+                  ? "Your room is quiet."
+                  : "Connect to open your collection."}
+              </h1>
+              <p>Recent listening and Liked Songs appear here with your permission.</p>
+              <button className="pill-button" onClick={() => setView("now")}>
+                Back to Now
+              </button>
+            </div>
+          )
+        )}
+        <section className="live-privacy" hidden={view !== "about"}>
+          <h1>Your music. Your room.</h1>
           <p>
-            This local pilot reads only your current track and playback position. It plays
-            no audio, controls nothing, and saves no history. Journey and Vault remain
+            Connect reads your current track and playback position. Connect collection
+            additionally requests recent listening and Liked Songs for Journey and Vault.
+            This room plays no audio and controls nothing. The separate demo at / remains
             fictional.
           </p>
           <p>
@@ -338,10 +428,22 @@ export function LiveRoom() {
               approve the read-only permission.
             </li>
           </ol>
-        </details>
+          <p>
+            Recent tracks are a limited window supplied by Spotify. Older years require an
+            Extended Streaming History export and a future import step. We do not compute
+            listening scores or retain a historical ledger here.
+          </p>
+          <p>
+            Now checks no faster than every 15 seconds while playing, slower when paused
+            or empty. Progress animates locally. Collection pages load only when opened or
+            refreshed, with caching and a shared request budget. Any Spotify rate-limit
+            response pauses requests.
+          </p>
+          <a href="/">Explore the fictional record room ↗</a>
+        </section>
       </main>
       <footer className="live-footer">
-        Only this session. No saved history.{" "}
+        Private session · Temporary snapshots.{" "}
         <span>Listen in Spotify · Be here in PLAYHEAD.</span>
       </footer>
     </div>

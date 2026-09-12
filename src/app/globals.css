@@ -1727,3 +1727,411 @@ img {
     width: min(100%, 45cqh);
   }
 }
+
+/* P1-B: one viewport, artwork first, one vertical scroll owner. */
+.live-room {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.live-header {
+  min-height: 64px;
+  padding: 10px 20px;
+  flex: 0 0 auto;
+}
+.live-header .wordmark {
+  text-decoration: none;
+  font-size: 20px;
+}
+.live-header > .chip {
+  font-size: 12px;
+  min-height: 40px;
+  padding: 8px 16px;
+}
+.live-nav {
+  display: flex;
+  background: #121212;
+  padding: 4px;
+  border-radius: 40px;
+  gap: 2px;
+}
+.live-nav button {
+  border: 0;
+  background: transparent;
+  color: #aaa;
+  min-height: 44px;
+  padding: 10px 24px;
+  border-radius: 30px;
+  cursor: pointer;
+  transition:
+    background 160ms,
+    color 160ms;
+}
+.live-nav button[aria-current] {
+  background: #f5f5f5;
+  color: #080808;
+}
+.live-nav button:hover {
+  color: #fff;
+  background: #292929;
+}
+.live-nav button[aria-current]:hover {
+  color: #080808;
+  background: #fff;
+}
+.live-stage {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  scrollbar-width: thin;
+  scrollbar-color: #414141 #101010;
+}
+.live-toolbar {
+  padding: 10px 24px;
+  min-height: 56px;
+}
+.live-toolbar .chip {
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 12px;
+}
+.live-toolbar .text-button {
+  font-size: 12px;
+}
+.live-toolbar .eyebrow {
+  font-size: 10px;
+}
+.live-scene {
+  min-height: calc(100dvh - 164px);
+  grid-template-columns: minmax(0, 1.35fr) minmax(220px, 0.65fr);
+  gap: clamp(24px, 4vw, 72px);
+  padding: 12px clamp(24px, 5vw, 96px) 24px;
+}
+.live-art {
+  width: min(100%, calc(100dvh - 210px), 780px);
+  justify-self: center;
+}
+.live-art img {
+  border-radius: 0;
+}
+.live-copy {
+  width: 100%;
+  max-width: 460px;
+}
+.live-copy > a {
+  text-decoration: none;
+}
+.live-copy h1 {
+  font-size: clamp(25px, 2.4vw, 40px);
+  line-height: 1.12;
+  margin: 16px 0 10px;
+}
+.live-copy .hero-artist {
+  font-size: clamp(15px, 1.3vw, 20px);
+  margin: 8px 0;
+}
+.live-copy .eyebrow {
+  font-size: 11px;
+}
+.live-copy .muted {
+  font-size: 13px;
+  margin: 0;
+}
+.live-progress {
+  margin: 24px 0 12px;
+}
+.spotify-attribution {
+  text-decoration: none;
+  gap: 18px;
+}
+.spotify-attribution img {
+  width: 90px;
+}
+.live-footer {
+  flex: 0 0 auto;
+  padding: 8px 24px;
+  font-size: 10px;
+}
+.live-privacy {
+  border: 0;
+  max-width: 960px;
+  margin: auto;
+  padding: 24px;
+}
+.live-privacy h1 {
+  font-size: clamp(26px, 4vw, 44px);
+}
+.live-room [hidden] {
+  display: none !important;
+}
+.live-collection {
+  padding: 10px 28px 28px;
+  animation: panel-arrive 160ms ease-out;
+}
+.collection-heading,
+.collection-tools,
+.collection-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.collection-heading h1 {
+  font-size: clamp(28px, 3vw, 44px);
+  margin: 4px 0;
+}
+.collection-heading .eyebrow {
+  margin: 0;
+  font-size: 10px;
+}
+.collection-tools {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  padding: 12px 0;
+}
+.collection-tools .segmented button {
+  padding: 8px 18px;
+  min-height: 40px;
+}
+.collection-tools > .chip {
+  margin-left: auto;
+  font-size: 12px;
+}
+.collection-arrows {
+  display: flex;
+  gap: 8px;
+}
+.live-collection .coverage {
+  font-size: 12px;
+}
+.live-covers {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  padding: 12px 2px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: #555 #161616;
+}
+.live-record {
+  flex: 0 0 clamp(220px, min(32vw, calc(100dvh - 380px)), 430px);
+  min-width: 0;
+  scroll-snap-align: start;
+  background: #151515;
+  padding: 14px;
+  border-radius: 12px;
+}
+.live-record time {
+  display: block;
+  color: #aaa;
+  font-size: 11px;
+  margin-bottom: 12px;
+}
+.live-record a {
+  display: block;
+  color: #fff;
+  text-decoration: none;
+}
+.live-record img,
+.live-record .live-no-art {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 0;
+}
+.live-record .live-no-art {
+  display: grid;
+}
+.live-record h2 {
+  font-size: clamp(18px, 1.5vw, 26px);
+  line-height: 1.2;
+  margin: 16px 0 6px;
+  overflow-wrap: anywhere;
+}
+.live-record p {
+  margin: 6px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.live-record .coverage {
+  display: block;
+  margin-top: 12px;
+}
+.live-history-stack {
+  padding: 12px 0;
+}
+.live-history-stack .live-record {
+  position: sticky;
+  top: 12px;
+  margin-bottom: 24px;
+  border: 1px solid #303030;
+  padding: clamp(18px, 3vw, 40px);
+  box-shadow: 0 -12px 24px #0005;
+}
+.live-history-stack .live-record a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 5vw, 80px);
+  align-items: center;
+}
+.live-history-stack .live-record img,
+.live-history-stack .live-record .live-no-art {
+  max-width: min(100%, 58dvh, 560px);
+  justify-self: center;
+}
+.live-history-stack .live-record h2 {
+  font-size: clamp(24px, 3vw, 48px);
+}
+.collection-empty {
+  max-width: 700px;
+  padding: 48px 24px;
+  margin: auto;
+  text-align: center;
+  line-height: 1.7;
+}
+.collection-pagination {
+  justify-content: center;
+  padding: 18px;
+  font-size: 12px;
+}
+.archive-note {
+  border-top: 1px solid #333;
+  padding: 24px 0;
+  max-width: 800px;
+  margin-top: 20px;
+  color: #bbb;
+  line-height: 1.6;
+  font-size: 14px;
+}
+.archive-note h2 {
+  font-size: 22px;
+  color: #fff;
+}
+.archive-note a {
+  display: inline-block;
+  margin: 8px 24px 8px 0;
+  color: #fff;
+}
+.year-markers {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid #444;
+  margin: 16px 0;
+  gap: 6px;
+}
+.year-markers button {
+  min-height: 36px;
+  text-align: left;
+  padding-left: 16px;
+  color: #999;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.year-markers button[aria-current] {
+  color: #fff;
+  border-left: 3px solid var(--accent);
+  margin-left: -2px;
+}
+.chronology .record-position {
+  height: clamp(70px, 15cqh, 140px);
+}
+.chronology-controls {
+  display: flex;
+  align-items: center;
+}
+@media (max-width: 760px) {
+  .live-header {
+    padding: 8px;
+    gap: 8px;
+  }
+  .live-header .wordmark {
+    font-size: 16px;
+    margin-right: auto;
+  }
+  .live-nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+  }
+  .live-nav button {
+    flex: 1;
+    padding: 8px;
+  }
+  .live-toolbar {
+    padding: 8px 14px;
+    gap: 4px;
+  }
+  .live-toolbar > div {
+    gap: 10px;
+  }
+  .live-scene {
+    grid-template-columns: 1fr;
+    padding: 16px 20px 24px;
+    gap: 18px;
+    min-height: 0;
+  }
+  .live-art {
+    width: min(100%, 58dvh, 540px);
+  }
+  .live-copy {
+    justify-self: center;
+  }
+  .live-copy h1 {
+    font-size: 27px;
+  }
+  .live-copy .eyebrow {
+    margin: 4px 0;
+  }
+  .live-progress {
+    margin: 18px 0 8px;
+  }
+  .live-footer {
+    padding: 6px;
+  }
+  .live-footer > span {
+    display: none;
+  }
+  .live-collection {
+    padding: 14px;
+  }
+  .live-record {
+    flex-basis: min(74vw, 360px);
+  }
+  .live-history-stack .live-record a {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .live-history-stack .live-record h2 {
+    font-size: 25px;
+  }
+  .collection-tools {
+    gap: 8px;
+  }
+  .year-markers {
+    margin: 8px 0;
+  }
+  .year-markers button {
+    font-size: 11px;
+    padding-left: 8px;
+  }
+  .chronology-controls {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-nav button,
+  .live-collection {
+    transition: none;
+    animation: none;
+  }
+  .live-history-stack .live-record {
+    position: relative;
+    top: auto;
+    box-shadow: none;
+  }
+}

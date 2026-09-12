@@ -128,6 +128,38 @@ async function run(enabled) {
         headers: { Origin: origin },
       });
       assert.equal((await response.json()).state, "disconnected");
+      for (const kind of ["recent", "vault"]) {
+        response = await request(`/api/spotify/${kind}`);
+        assert.equal(response.status, 200);
+        assert.deepEqual((await response.json()).items, []);
+        assert.equal(response.headers.get("referrer-policy"), "no-referrer");
+        response = await request(`/api/spotify/${kind}`, {
+          headers: { "Sec-Fetch-Site": "cross-site" },
+        });
+        assert.equal(response.status, 403);
+      }
+      for (const query of [
+        "offset=-1",
+        "offset=50&offset=100",
+        "offset=1",
+        "offset=1000050",
+      ]) {
+        response = await request(`/api/spotify/vault?${query}`);
+        assert.equal(response.status, 400);
+      }
+      response = await request("/api/spotify/connect", {
+        method: "POST",
+        headers: { Origin: origin },
+        body: new URLSearchParams({ collection: "1" }),
+      });
+      assert.equal(response.status, 303);
+      assert.deepEqual(
+        new URL(response.headers.get("location")).searchParams
+          .get("scope")
+          .split(" ")
+          .sort(),
+        ["user-library-read", "user-read-currently-playing", "user-read-recently-played"],
+      );
       response = await request("/api/spotify/unknown");
       assert.equal(response.status, 404);
     }

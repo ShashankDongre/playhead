@@ -1,8 +1,9 @@
-# P1-A private live acceptance — pending owner consent
+# Private live acceptance — P1-A observed, P1-B pending
 
-The server adapter is testable with synthetic responses, but no real Spotify
-account has been connected in development evidence. Do not mark this gate passed
-based on unit tests. Never share tokens, OAuth callback URLs, Network exports,
+The user confirmed initial consent and current-track display on 12 September 2026:
+reported 2–3s discovery and less than 1s perceived progress difference. This is
+user-observed feedback, not a measured guarantee. Full interaction acceptance and
+P1-B collection consent remain pending. Do not mark those gates passed from unit tests. Never share tokens, OAuth callback URLs, Network exports,
 private listening screenshots or `.env.local` in the PR/chat/Notion.
 
 ## Setup on the existing Windows preview
@@ -97,3 +98,35 @@ interaction failures with redacted descriptions, browser version, viewport and S
 Report only: tested SHA, browser/viewport, consent success/failure, display and
 pause/skip/seek behavior, Quiet/Disconnect results, and rough latency. Historical
 storage, encrypted refresh tokens and public authentication are a separate slice.
+
+## P1-B collection and immersion acceptance
+
+1. Pull and restart using the existing Windows procedure; no dependency changes.
+   Open /live and connect again (restarts erase the temporary session).
+2. Verify Now has larger whole artwork and compact linked text without permanent
+   underlining. Open Fullscreen; Escape restores the browser. Test a short laptop
+   viewport, 390px mobile and 200% zoom: controls remain reachable via one scroller.
+3. Choose Journey → Connect collection. Consent should add read access to recent
+   listening and saved tracks only. The server still cannot control playback.
+   Returning from consent opens Now; choose Journey or Vault again.
+4. Journey displays up to 50 recent entries with UTC timestamps. It is not a complete
+   day or lifetime archive. Shelf/Stack controls and horizontal arrows are visible.
+   Vault has 50 saved tracks per page, separate saved dates, and next/previous pages.
+   Unavailable/local/invalid items can be absent; page length is not a play count.
+5. Switch views with mouse and arrow/Home/End keys. Each view starts at its top;
+   its layout and Vault page selection survive switching while connected. Data is
+   revalidated from the server cache. No stale response should populate another page.
+6. Collection refresh is manual, cached for 60 seconds; each new page is paced by
+   at least three seconds. A waiting/rate-limit state delays refresh. No background
+   page crawl. Display snapshots clear after two minutes or leaving the foreground.
+7. Quiet, Disconnect, server restart and session expiry must clear both current art
+   and collection pages, including another open tab. Failed controls hide data.
+8. In the separate fictional demo, Journey opens All history + Stack across 2022–2026;
+   jump to a year, use the visible month/day controls, then choose Shelf. Empty
+   periods remain gaps. Repeat with reduced motion and keyboard-only navigation.
+9. Request Extended Streaming History in Spotify account privacy settings for the
+   older years. Import is not implemented here; do not send the archive in chat.
+
+Synthetic tests cover the process-wide 20-starts/minute budget, shared provider
+Retry-After, page cache/coalescing, scope binding, sanitization, pagination and
+in-flight invalidation. This does not guarantee Spotify will never rate-limit us.

@@ -16,8 +16,10 @@ The [v0.3 interaction revision](contracts/p0/experience-v0.3.md) removes nested
 Journey scrolling and preserves room navigation state. Vault has Kept/On Repeat
 views. The optional [P1-A local pilot](contracts/p1/local-presence-v0.1.md) adds
 `/live` with server-only Spotify OAuth and current playback. It is disabled until
-configured; no real account has been tested yet. No database, history ingestion,
-public access or deployment is connected.
+configured. The user confirmed first live playback on 12 September 2026.
+[P1-B private browsing](contracts/p1/private-browsing-v0.2.md) adds optional recent
+tracks and paged Liked Songs under separate read-only consent. No database,
+lifetime archive import, public access or deployment is connected.
 The branch/PR is a candidate until reviewed and merged; passing checks are evidence,
 not human admission. Repository privacy does not provide application authentication.
 
@@ -44,10 +46,13 @@ Create a Spotify developer app with redirect
 `http://127.0.0.1:3000/api/spotify/callback` and your account allowlisted. Set
 `PLAYHEAD_LOCAL_SPOTIFY=1` and `SPOTIFY_CLIENT_ID` in ignored `.env.local`, restart,
 then open `/live`. PKCE needs no Client Secret. The pilot requests only current
-playback, keeps its token in server memory for at most one hour, and provides Quiet
-and Disconnect. No refresh token or history is retained. Run one process bound to
+playback. Journey/Vault offer **Connect collection** for the two additional read
+permissions. Tokens and page snapshots remain in server memory for at most one
+hour; Quiet and Disconnect clear displayed data. No refresh token or historical
+ledger is retained. Run one process bound to
 loopback; do not deploy or tunnel this pilot. Read the privacy explanation before
-consenting. Provider access and browser acceptance remain to be demonstrated.
+consenting. Initial current-track access is user-confirmed; collection consent and full browser
+acceptance remain to be demonstrated.
 
 ## Structure and dependency direction
 
@@ -126,8 +131,11 @@ the Cloud Browser still could not access localhost for the revised build. Follow
 [browser acceptance procedure](tests/contract/p0-browser-acceptance.md) before
 admitting the P0 implementation. Tests do not certify accessibility or visual quality.
 
-Next: review v0.3 in the browser and run the private Spotify acceptance session;
-then admit the slice before persistent credentials or historical data.
+Next: pull this branch, reconnect locally, choose Journey → Connect collection,
+and verify recent tracks, Vault pages and fullscreen. The demo Journey now opens
+across all sample years in Stack mode with visible month/day controls. Request
+Spotify Extended Streaming History for older years; archive import and durable
+credentials require their next bounded implementation.
 Later: Pulse → Memory → Vault → Journey → Time → Returned.
 Privacy and deletion are prerequisites, not features deferred until final launch.
 

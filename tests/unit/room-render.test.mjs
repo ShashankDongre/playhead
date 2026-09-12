@@ -15,7 +15,7 @@ test("server render is repeatable, fictional, and opens Now and contains separat
   assert.equal(html, render(fixture));
   assert.match(html, /DEMO — Fictional music and listening history/);
   assert.match(html, /The Listener/);
-  assert.equal((html.match(/class="trail-record"/g) || []).length, 12);
+  assert.equal((html.match(/class="stack-card"/g) || []).length, 16);
   assert.equal((html.match(/class="vault-record"/g) || []).length, 7);
   assert.match(html, /aria-label="Explore month"/);
   assert.match(html, /type="range"/);
@@ -24,7 +24,9 @@ test("server render is repeatable, fictional, and opens Now and contains separat
   assert.match(html, /id="journey" class="browse-panel" hidden=""/);
   assert.match(html, /id="vault" class="browse-panel" hidden=""/);
   assert.match(html, /aria-current="page">Now/);
-  assert.match(html, /aria-label="Next records: Listening history"/);
+  assert.match(html, /aria-label="Jump to recorded year"/);
+  assert.match(html, />2022<\/button>/);
+  assert.doesNotMatch(html, /<details class="journey-filters"/);
   assert.doesNotMatch(html, /<audio|<video|<iframe|href="https?:|src="https?:/);
 });
 for (const state of [
