@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { CollectionRoom } from "./collection-room";
+import { RoomAbout } from "./room-about";
 import { estimateProgress, type LivePresence } from "@/lib/spotify/presence";
 import { clock } from "@/lib/demo/room";
 const labels = {
@@ -411,74 +412,7 @@ export function LiveRoom() {
             </div>
           )
         )}
-        <section className="live-privacy" hidden={view !== "about"}>
-          <h1>Your music. Your room.</h1>
-          <p>
-            Connect reads your current track and playback position. Connect collection
-            additionally requests recent listening and Liked Songs for Journey and Vault.
-            This room plays no audio and controls nothing. The separate demo at / remains
-            fictional.
-          </p>
-          <p>
-            Your access token stays in server memory for at most one hour. Restarting the
-            server or expiry requires reconnection. Disconnect clears the token and
-            snapshot; you can also remove access in{" "}
-            <a
-              href="https://www.spotify.com/account/apps/"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Spotify Apps
-            </a>
-            . Quiet clears the current display and pauses requests. No personal data is
-            written to disk or sent to analytics or AI.
-          </p>
-          <p>
-            Album artwork loads directly from Spotify's CDN, which receives your IP
-            address and may cache images in your browser. This is a local development
-            companion, unaffiliated with Spotify. Do not expose this server through a
-            tunnel or public host.
-          </p>
-          <ol>
-            <li>
-              Create an app in the{" "}
-              <a
-                href="https://developer.spotify.com/dashboard"
-                target="_blank"
-                rel="noreferrer"
-              >
-                Spotify developer dashboard
-              </a>
-              , select Web API, and add your account under User Management. The developer
-              owner needs Premium.
-            </li>
-            <li>
-              Register this exact redirect:{" "}
-              <code>http://127.0.0.1:3000/api/spotify/callback</code>
-            </li>
-            <li>
-              Copy <code>.env.example</code> to <code>.env.local</code>. Set{" "}
-              <code>PLAYHEAD_LOCAL_SPOTIFY=1</code> and your{" "}
-              <code>SPOTIFY_CLIENT_ID</code>. No Client Secret is needed.
-            </li>
-            <li>
-              Restart on <code>127.0.0.1:3000</code>, reload this page, then connect and
-              approve the read-only permission.
-            </li>
-          </ol>
-          <p>
-            Recent tracks are a limited window supplied by Spotify. Older years require an
-            Extended Streaming History export and a future import step. We do not compute
-            listening scores or retain a historical ledger here.
-          </p>
-          <p>
-            Now checks no faster than every 15 seconds while playing, slower when paused
-            or empty. Progress animates locally. Collection pages load only when opened or
-            refreshed, with caching and a shared request budget. Any Spotify rate-limit
-            response pauses requests.
-          </p>
-          <a href="/">Explore the fictional record room ↗</a>
-        </section>
+        <RoomAbout hidden={view !== "about"} state={snapshot?.state ?? "loading"} />
       </main>
       <footer className="live-footer" hidden={focus && view === "now" && !!track}>
         Private session · Temporary snapshots.{" "}

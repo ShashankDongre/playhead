@@ -28,3 +28,38 @@ export function groupSaved(items: SavedItems, by: "artists" | "albums"): VaultGr
   }
   return [...groups.values()];
 }
+
+export type VaultSort = "saved" | "artist" | "album";
+const alphabet = new Intl.Collator("en", { sensitivity: "base", numeric: true });
+
+export function sortSaved(items: SavedItems, by: VaultSort): SavedItems {
+  return [...items].sort((a, b) => {
+    if (by === "saved") return Date.parse(b.at) - Date.parse(a.at);
+    const primary = alphabet.compare(a.track[by], b.track[by]);
+    if (primary) return primary;
+    const secondary = by === "album" ? "artist" : "album";
+    return (
+      alphabet.compare(a.track[secondary], b.track[secondary]) ||
+      alphabet.compare(a.track.title, b.track.title)
+    );
+  });
+}
+
+export function sortGroups(groups: VaultGroup[]): VaultGroup[] {
+  return [...groups].sort(
+    (a, b) =>
+      alphabet.compare(a.title, b.title) || alphabet.compare(a.subtitle, b.subtitle),
+  );
+}
+
+/** A manual selection, never a conclusion drawn from listening observations. */
+export function toggleRepeat(picks: ReadonlySet<string>, url: string): Set<string> {
+  const next = new Set(picks);
+  if (next.has(url)) next.delete(url);
+  else next.add(url);
+  return next;
+}
+
+export function repeatPicks(items: SavedItems, picks: ReadonlySet<string>): SavedItems {
+  return items.filter((item) => picks.has(item.track.url));
+}

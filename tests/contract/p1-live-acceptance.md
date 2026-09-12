@@ -205,3 +205,24 @@ Supersedes prior On this record acceptance: the disclosure is removed from Now.
 - [ ] Quiet/disconnect/tab changes clear snapshots as before; no extra provider requests.
 
 Rendered checks remain pending where Cloud Browser blocks localhost access.
+
+## v0.6 — Normal Now, About and Vault sorting
+
+- [ ] Normal desktop at 1920×1080 and 1366×768: artwork, title/artist/album and
+      progress share a center line; no detached corner text or sideways overflow.
+- [ ] At 390×844 and short windows, cover stays square and every label/control can
+      be reached by natural scrolling. Display mode exits with Escape.
+- [ ] Artwork failure and long artist/title/album text remain readable; Spotify
+      attribution remains visible. PLAYHEAD chrome uses parchment/brass on warm black.
+- [ ] About presents product → connection status → coverage/setup/privacy disclosures.
+      Open each using keyboard; check disconnected and connected status text.
+- [ ] Vault Artists/Albums indexes are A–Z; All songs and group views support
+      Recently saved, Artist A–Z and Album A–Z, limited to the loaded page.
+- [ ] Mark two songs On repeat, view the shelf, remove one and inspect the other.
+      No selection exists until explicitly marked; no play counts are shown.
+- [ ] Leaving Vault, changing/refreshing the provider page, snapshot expiry, Quiet
+      and Disconnect clear the temporary selection. Sorting and mode switching do not.
+- [ ] No extra provider calls occur when sorting, grouping or marking On repeat.
+
+Supported Cloud Browser navigation was attempted against the running local server
+on 2026-09-12 and returned ERR_BLOCKED_BY_CLIENT. Rendered acceptance remains pending.

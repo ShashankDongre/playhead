@@ -3,14 +3,22 @@
 import { useRef, useState } from "react";
 import type { CollectionPage } from "@/lib/spotify/collection";
 import { drawerAt } from "@/lib/spotify/navigation";
-import { groupSaved } from "@/lib/spotify/vault";
+import {
+  groupSaved,
+  sortSaved,
+  sortGroups,
+  toggleRepeat,
+  repeatPicks,
+  type VaultSort,
+} from "@/lib/spotify/vault";
 import { CollectionArtwork, RecordInspector } from "./record-details";
 
-type Mode = "artists" | "albums" | "songs";
+type Mode = "artists" | "albums" | "songs" | "repeat";
 const modes = [
   ["artists", "Artists"],
   ["albums", "Albums"],
   ["songs", "All songs"],
+  ["repeat", "On repeat"],
 ] as const;
 
 /** The saved page is an index to explore, not a playback chronology. */
@@ -18,16 +26,22 @@ export function VaultGallery({ items }: { items: CollectionPage["items"] }) {
   const [mode, setMode] = useState<Mode>("artists");
   const [groupKey, setGroupKey] = useState<string | null>(null);
   const [position, setPosition] = useState(0);
+  const [sort, setSort] = useState<VaultSort>("saved");
+  const [picks, setPicks] = useState<Set<string>>(() => new Set());
   const [inspected, setInspected] = useState<CollectionPage["items"][number] | null>(
     null,
   );
   const opener = useRef<HTMLButtonElement | null>(null);
   const wall = useRef<HTMLDivElement | null>(null);
   const modeButtons = useRef<HTMLDivElement | null>(null);
-  const groups = mode === "songs" ? [] : groupSaved(items, mode);
+  const groups =
+    mode === "artists" || mode === "albums" ? sortGroups(groupSaved(items, mode)) : [];
   const selected = groups.find((group) => group.key === groupKey);
-  const indexView = mode !== "songs" && !selected;
-  const records = selected?.items ?? items;
+  const indexView = (mode === "artists" || mode === "albums") && !selected;
+  const records = sortSaved(
+    mode === "repeat" ? repeatPicks(items, picks) : (selected?.items ?? items),
+    sort,
+  );
   const length = indexView ? groups.length : records.length;
   const set = drawerAt(length, position);
   const turn = (index: number) => {
@@ -61,6 +75,49 @@ export function VaultGallery({ items }: { items: CollectionPage["items"] }) {
         </div>
         <span>From this loaded page · {items.length} saved songs</span>
       </div>
+      <div className="vault-view-tools">
+        <p>
+          {mode === "repeat"
+            ? "Picked by you · temporary picks for this visit, not play counts. Picks clear when you leave Vault or reload its page."
+            : indexView
+              ? "An A–Z index of the saved music on this page."
+              : "Your saved music, in the order you choose."}
+        </p>
+        {!indexView && (
+          <label>
+            Sort songs
+            <select
+              value={sort}
+              onChange={(event) => {
+                setSort(event.target.value as VaultSort);
+                turn(0);
+              }}
+            >
+              <option value="saved">Recently saved</option>
+              <option value="artist">Artist A–Z</option>
+              <option value="album">Album A–Z</option>
+            </select>
+          </label>
+        )}
+      </div>
+      {mode === "repeat" && !records.length && (
+        <div className="vault-repeat-empty">
+          <span aria-hidden="true">↻</span>
+          <h2>The ones you keep coming back to.</h2>
+          <p>
+            Open a saved song and mark it On repeat to make your own shelf for this visit.
+          </p>
+          <button
+            className="chip"
+            onClick={() => {
+              setMode("songs");
+              turn(0);
+            }}
+          >
+            Choose from saved songs →
+          </button>
+        </div>
+      )}
       <div className="vault-shelf-caption">
         {selected ? (
           <div className="vault-breadcrumb">
@@ -80,10 +137,16 @@ export function VaultGallery({ items }: { items: CollectionPage["items"] }) {
             <strong>{selected.title}</strong>
           </div>
         ) : (
-          <span>{indexView ? `Your ${mode}` : "Your saved songs"}</span>
+          <span>
+            {indexView
+              ? `Your ${mode}`
+              : mode === "repeat"
+                ? "Your On repeat shelf"
+                : "Your saved songs"}
+          </span>
         )}
         <span role="status">
-          {set.start + 1}–{set.end} of {length} {indexView ? mode : "songs"}
+          {length ? set.start + 1 : 0}–{set.end} of {length} {indexView ? mode : "songs"}
         </span>
         <div className="collection-arrows">
           <button
@@ -150,6 +213,22 @@ export function VaultGallery({ items }: { items: CollectionPage["items"] }) {
                   }}
                 >
                   Record details ↗
+                </button>
+                <button
+                  className="repeat-pick"
+                  aria-pressed={picks.has(item.track.url)}
+                  aria-label={`${picks.has(item.track.url) ? "Remove" : "Mark"} ${item.track.title} ${picks.has(item.track.url) ? "from" : "as"} On repeat`}
+                  onClick={() => {
+                    setPicks((current) => toggleRepeat(current, item.track.url));
+                    if (mode === "repeat")
+                      modeButtons.current
+                        ?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
+                        ?.focus({ preventScroll: true });
+                  }}
+                >
+                  {picks.has(item.track.url)
+                    ? "↻ On repeat · remove"
+                    : "↻ Mark On repeat"}
                 </button>
               </article>
             ))}
