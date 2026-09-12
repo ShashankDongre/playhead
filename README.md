@@ -160,3 +160,13 @@ Now removes the On this record disclosure. Vault opens an artist index with Albu
 and All songs views; select a group to browse its saved covers. Organization covers
 only the currently loaded page, without extra Spotify calls. Genres and repeat
 statistics are not implemented. See `contracts/p1/vault-v0.5.md`.
+
+### Normal room and browsing (v0.6)
+
+Normal Now aligns artwork, song/artist/album and progress on one centered axis.
+PLAYHEAD uses warm black, parchment and brass; About separates the product,
+connection status, coverage, setup and privacy. Vault indexes sort A–Z; songs sort
+by saved date, artist or album. **On repeat is picked by you**, not Spotify's playlist
+or calculated listening frequency. Mark a loaded song to include it for this visit.
+Picks clear on leaving Vault, collection expiry, refresh/page change or disconnect.
+No storage, requests, scopes or public sharing were added. See `contracts/p1/room-v0.6.md`.
