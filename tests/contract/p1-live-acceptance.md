@@ -244,3 +244,23 @@ on 2026-09-12 and returned ERR_BLOCKED_BY_CLIENT. Rendered acceptance remains pe
 
 Cloud Browser localhost access remains blocked in this environment; these rendered
 checks must not be represented as passed based on unit or HTTP tests.
+
+## PLAYHEAD v0.1 admission and cleanup
+
+The user accepted the normal Live composition from PR #6 on 12 September 2026
+with a desktop screenshot. This is human visual acceptance of that normal Now
+view. The other viewport/keyboard checks above are not implied to have passed.
+All earlier Display mode checks are superseded: the feature has been removed.
+Native Fullscreen and record inspector Escape handling remain.
+
+- [ ] About has Quiet/Disconnect but no Display mode toggle; Now retains its
+      accepted layout and the native Fullscreen button.
+- [ ] Journey bottom: compact Newer/range/Older navigation, correct disabled ends,
+      and range matching the current group of loaded records in Shelf and Stack.
+- [ ] Coverage disclosure starts closed; mouse or keyboard opens it. It explains
+      the recent-window limit without promising an archive import or linking to demo.
+- [ ] At narrow widths the range wraps below the buttons without horizontal overflow.
+- [ ] Empty Journey remains understandable and does not display a fictitious range.
+
+Automated tests cover navigation bounds and server rendering. The changed footer's
+rendered/interactive acceptance remains pending while browser localhost access is blocked.

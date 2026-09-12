@@ -333,7 +333,7 @@ export function JourneyGallery({
           })}
         </div>
       </div>
-      <div className="drawer-footer">
+      <nav className="drawer-footer" aria-label="Browse loaded listens">
         <button
           className="chip"
           disabled={drawer.start === 0}
@@ -341,9 +341,9 @@ export function JourneyGallery({
         >
           ← Newer listens
         </button>
-        <a href="https://open.spotify.com/" target="_blank" rel="noreferrer">
-          Keep exploring in Spotify ↗
-        </a>
+        <span className="drawer-coverage">
+          {drawer.start + 1}–{drawer.end} of {items.length} loaded
+        </span>
         <button
           className="chip"
           disabled={drawer.end === items.length}
@@ -351,7 +351,7 @@ export function JourneyGallery({
         >
           Older listens →
         </button>
-      </div>
+      </nav>
       {inspectedItem && (
         <RecordInspector
           item={inspectedItem}

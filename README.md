@@ -5,6 +5,15 @@ A living record of a person through music.
 **Presence. Memory. Identity.** Album art, time, and human notes form a personal
 digital record room. Spotify is an optional connector, not the identity or schema.
 
+## Accepted PLAYHEAD v0.1 baseline
+
+On 12 September 2026, the user accepted the normal Live composition from PR #6
+(main `98c95ee0`) as PLAYHEAD v0.1 worthy. The subsequent
+[v0.1 cleanup](contracts/p1/v01-baseline-cleanup.md) removes Display mode and
+compacts Journey's end navigation/coverage disclosure. Native Fullscreen remains.
+This is acceptance of the private local Live experience, not a public deployment
+or a claim that every viewport and interaction has passed browser testing.
+
 ## Current scope
 
 P0 is the offline record room: an immersive Now landing scene, horizontal artwork

@@ -20,24 +20,6 @@ const labels = {
   unsupported: "Nothing to display right now",
 };
 export function LiveRoom() {
-  const [focus, setFocus] = useState(false);
-  const focusButton = useRef<HTMLButtonElement>(null);
-  const exitFocusButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (!focus) return;
-    exitFocusButton.current?.focus();
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setFocus(false);
-    };
-    document.addEventListener("keydown", escape);
-    return () => {
-      document.removeEventListener("keydown", escape);
-      (
-        focusButton.current ??
-        room.current?.querySelector<HTMLButtonElement>(".live-nav [aria-current]")
-      )?.focus();
-    };
-  }, [focus]);
   const [view, setView] = useState("now");
   const [fullscreen, setFullscreen] = useState(false);
   const [screenNotice, setScreenNotice] = useState("");
@@ -191,20 +173,11 @@ export function LiveRoom() {
     }
   };
   const track = !stale ? snapshot?.track : null;
-  useEffect(() => {
-    if (!track) setFocus(false);
-  }, [!!track]);
   const connected =
     snapshot && !["disconnected", "unconfigured"].includes(snapshot.state);
   return (
-    <div
-      className="live-room"
-      ref={room}
-      data-view={view}
-      data-has-track={!!track}
-      data-focus={focus && view === "now" && !!track}
-    >
-      <header className="live-header" hidden={focus && view === "now" && !!track}>
+    <div className="live-room" ref={room} data-view={view} data-has-track={!!track}>
+      <header className="live-header">
         <a className="wordmark" href="/">
           ◒ PLAYHEAD
         </a>
@@ -247,21 +220,8 @@ export function LiveRoom() {
         </button>
       </header>
       <main className="live-stage" ref={stage}>
-        <div className="live-toolbar" hidden={view === "now" && !focus}>
+        <div className="live-toolbar" hidden={view === "now"}>
           <span className="eyebrow">PRIVATE · READ ONLY</span>
-          {(view === "about" || focus) && track && (
-            <button
-              ref={focus ? exitFocusButton : focusButton}
-              className="chip focus-toggle"
-              aria-pressed={focus}
-              onClick={() => {
-                setView("now");
-                setFocus(!focus);
-              }}
-            >
-              {focus ? "Exit display mode · Esc" : "Display mode ◇"}
-            </button>
-          )}
           {connected && (
             <div>
               <button

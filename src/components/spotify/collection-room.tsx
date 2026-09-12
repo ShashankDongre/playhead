@@ -199,23 +199,15 @@ export function CollectionRoom({
         </p>
       )}
       {kind === "recent" && (
-        <aside className="archive-note">
-          <h2>About this listening window</h2>
+        <details className="journey-coverage">
+          <summary>About this listening window</summary>
           <p>
-            Up to 50 recent tracks are available here. Earlier years are not connected
-            yet. Request <strong>Extended Streaming History</strong> in your Spotify
-            privacy settings. Importing that archive is the next stage; this build does
-            not import files yet.
+            This window contains up to 50 recent listens supplied by Spotify. Newer and
+            Older move through these loaded records. Earlier years and your complete
+            listening history are not connected here.
           </p>
-          <a
-            href="https://www.spotify.com/account/privacy/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Request my history ↗
-          </a>
-          <a href="/">Explore the fictional years demo ↗</a>
-        </aside>
+          <p>Journey shows when you listened. Vault holds the songs you saved.</p>
+        </details>
       )}
     </section>
   );
