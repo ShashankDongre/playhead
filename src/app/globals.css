@@ -2247,47 +2247,22 @@ img {
     box-shadow: 0 0 0 5px #1ed76022;
   }
 }
-.liner-notes {
-  align-self: end;
-  border-top: 1px solid #333;
-  font-size: 12px;
-  min-width: 0;
-  padding-top: 8px;
-}
-.liner-notes summary {
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 44px;
-  font-size: 13px;
-  color: #ccc;
-}
-.liner-notes summary::-webkit-details-marker {
-  display: none;
-}
-.liner-notes[open] summary span {
-  transform: rotate(45deg);
-}
-.liner-notes dl,
+
 .record-inspector dl {
   margin: 12px 0;
 }
-.liner-notes dt,
+
 .record-inspector dt {
   color: #999;
   font-size: 11px;
   margin-top: 12px;
 }
-.liner-notes dd,
+
 .record-inspector dd {
   margin: 3px 0 10px;
   overflow-wrap: anywhere;
 }
-.liner-notes .coverage {
-  font-size: 10px;
-  color: #999;
-}
+
 .vault-motto {
   color: #aaa;
   font-size: 13px;
@@ -2429,9 +2404,7 @@ img {
   .live-title h1 {
     font-size: 25px;
   }
-  .liner-notes {
-    margin-top: 8px;
-  }
+
   .collection-with-rail {
     grid-template-columns: 70px minmax(0, 1fr);
     gap: 8px;
@@ -2777,7 +2750,7 @@ img {
 }
 .live-copy {
   position: relative;
-  grid-template-columns: minmax(0, 1fr) minmax(200px, 1fr) 150px;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 1fr);
   gap: 24px;
   align-items: end;
 }
@@ -2791,23 +2764,7 @@ img {
   margin-top: 8px;
   font-size: 12px;
 }
-.liner-notes {
-  border: 0;
-  padding: 0;
-}
-.liner-notes[open] {
-  position: absolute;
-  z-index: 6;
-  right: 0;
-  bottom: 0;
-  width: min(340px, 100%);
-  background: #181818;
-  border: 1px solid #444;
-  padding: 12px 20px;
-  border-radius: 12px;
-  max-height: 55dvh;
-  overflow: auto;
-}
+
 @media (max-width: 760px) {
   .collection-with-rail {
     grid-template-columns: 105px minmax(0, 1fr);
@@ -2873,14 +2830,7 @@ img {
   .live-room[data-focus="true"][data-has-track="true"] .live-scene {
     height: auto;
   }
-  .liner-notes {
-    width: 100%;
-  }
-  .liner-notes[open] {
-    position: static;
-    width: auto;
-    max-height: none;
-  }
+
   .chronology-arrows {
     flex-direction: column;
     gap: 0;
@@ -2892,4 +2842,78 @@ img {
     top: auto;
     box-shadow: none;
   }
+}
+
+/* Vault: browse the saved page by its artists and albums. */
+.vault-browse-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.vault-browse-bar > span {
+  color: #aaa;
+  font-size: 12px;
+}
+.vault-browse-modes {
+  display: flex;
+  gap: 6px;
+}
+.vault-browse-modes button {
+  border: 1px solid #333;
+  border-radius: 24px;
+  background: #1a1a1a;
+  color: #ddd;
+  padding: 10px 18px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.vault-browse-modes button[aria-pressed="true"] {
+  background: #f5f5f5;
+  color: #080808;
+  border-color: #f5f5f5;
+}
+.vault-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+.vault-breadcrumb strong {
+  overflow-wrap: anywhere;
+}
+.vault-group-open {
+  display: block;
+  width: 100%;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+.vault-group-open:hover .vault-group-title {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.vault-group-subtitle > span {
+  float: right;
+}
+
+.vault-group-title {
+  display: block;
+  margin-top: 12px;
+  font-size: 16px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.vault-group-subtitle {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #aaa;
+  overflow-wrap: anywhere;
 }

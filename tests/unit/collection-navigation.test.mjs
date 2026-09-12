@@ -65,10 +65,14 @@ test("Vault is a saved cover wall, without Journey chronology or layout controls
   const render = () => renderToStaticMarkup(createElement(VaultGallery, { items }));
   const html = render();
   assert.equal(html, render());
-  assert.equal((html.match(/class="vault-record"/g) || []).length, 20);
+  assert.equal((html.match(/class="vault-record vault-group"/g) || []).length, 1);
   assert.match(html, /Saved record collection/);
-  assert.match(html, /Record details/);
-  assert.match(html, /1–20 of 50 loaded/);
+  assert.match(html, /Browse saved songs: Sample artist/);
+  assert.match(html, /Browse saved collection/);
+  assert.match(html, /All songs/);
+  assert.match(html, /Albums/);
+  assert.match(html, /1–1 of 1 artists/);
+  assert.match(html, /From this loaded page · 50 saved songs/);
   assert.doesNotMatch(
     html,
     /type="range"|Listening chronology|PLAYED|DRAWER|Fictional record 20</,
@@ -124,4 +128,29 @@ test("empty and same-time windows do not invent a time range", () => {
     assert.equal((html.match(/class="live-record"/g) || []).length, count);
     assert.doesNotMatch(html, /Vertical listening/);
   }
+});
+
+test("Vault groups exact credits without splitting names or merging unrelated album titles", async () => {
+  const { groupSaved } = await import("../../src/lib/spotify/vault.ts");
+  const saved = [
+    ["Artist, With Comma", "Shared title"],
+    ["Another artist", "Shared title"],
+    ["Artist, With Comma", "Different album"],
+    ["Artist, With Comma", "Shared title"],
+  ].map(([artist, album], index) => ({
+    ...items[index],
+    track: { ...items[index].track, artist, album },
+  }));
+  const before = JSON.stringify(saved);
+  const artists = groupSaved(saved, "artists");
+  assert.equal(artists.length, 2);
+  assert.deepEqual(artists[0].items, [saved[0], saved[2], saved[3]]);
+  const albums = groupSaved(saved, "albums");
+  assert.equal(albums.length, 3);
+  assert.notEqual(albums[0].key, albums[1].key);
+  assert.deepEqual(albums[0].items, [saved[0], saved[3]]);
+  assert.equal(albums.flatMap((group) => group.items).length, saved.length);
+  assert.equal(albums[0].items[1], saved[3]);
+  assert.deepEqual(groupSaved([], "artists"), []);
+  assert.equal(JSON.stringify(saved), before);
 });
