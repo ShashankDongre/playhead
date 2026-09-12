@@ -7,9 +7,10 @@ digital record room. Spotify is a future connector, not the identity or schema.
 
 ## Current scope
 
-G0 is the engineering foundation: a bootable Next.js/TypeScript shell, reproducible
-dependencies, repository hygiene checks, tests, and CI. The shell is not the P0
-design. No provider, database, OAuth, listening data, or deployment is connected.
+P0 is the offline record room: original artwork, NOW, a 12-listen trail, year
+navigation, Vault, record details, and listening view over fictional fixtures.
+ABOUT contains seven presence preview states and a snapshot restart action.
+No provider, database, OAuth, real listening data, or deployment is connected.
 The branch/PR is a candidate until reviewed and merged; passing checks are evidence,
 not human admission. Repository privacy does not provide application authentication.
 
@@ -89,10 +90,22 @@ Notion append-only behavior is a working convention, not tamper-proof storage.
 
 P0-C review artifacts: [experience contract](contracts/p0/experience-v0.1.md) and
 [fictional fixture pack](contracts/p0/fixture-v0.1.json). Their checks run within
-`npm test`; no P0 UI is implemented by these files. G0 was human-approved and merged
-through PR #1 at `74f971e79f10f0f813076277ffb7563e416550c6`.
+`npm test`. G0 was human-approved and merged through PR #1 at
+`74f971e79f10f0f813076277ffb7563e416550c6`. P0-C was approved and merged through PR #2
+at `5e04eebb96ee4c3b3eb0adac1e518f2d930f0675`.
 
-Next: review P0-C, then P0 implements the offline record room.
+P0 uses `src/lib/demo/room.ts` for pure fixture selectors and presentation-time
+rules, and `src/components/playhead/` for UI. These are not production ingestion
+or privacy boundaries. [Artwork provenance](public/artwork/README.md) documents
+the original assets. No dependencies were added for this implementation.
+
+Selector and server-rendering checks run in the existing test command. Browser
+layout, hydration, dialogs, reduced motion, and network acceptance are **pending**:
+the Cloud Browser could not access localhost. Follow the
+[browser acceptance procedure](tests/contract/p0-browser-acceptance.md) before
+admitting the P0 implementation. Tests do not certify accessibility or visual quality.
+
+Next: complete P0 browser/visual acceptance, then review and admit the record room.
 Later: Pulse → Memory → Vault → Journey → Time → Returned.
 Privacy and deletion are prerequisites, not features deferred until final launch.
 
