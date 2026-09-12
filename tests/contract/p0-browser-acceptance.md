@@ -1,85 +1,95 @@
-# P0 browser acceptance — pending
+# P0 v0.2 browser acceptance — pending
 
-The implementation has deterministic selector and server-rendering tests. Those
-tests do not execute effects, browser layout, focus, media queries, or hydration.
-Cloud Browser rejected the local preview with `net::ERR_BLOCKED_BY_CLIENT` on
-2026-09-12. No screenshots or browser-pass claims are available at this checkpoint.
-Keep the implementation PR draft until this gate is executed in a working browser.
+The Windows preview of v0.1 ran successfully (user-supplied HTTP 200 log and
+screenshots). The user's visual review requested this v0.2 redesign. Those old
+screenshots are not acceptance evidence for the revised UI.
 
-Run `npm ci`, `npm run build`, then `npm start`. Open `http://localhost:3000`.
-Use a production build so dev-server traffic is not confused with product traffic.
+Selector and server-rendering tests do not execute effects, layout, focus, media
+queries, or hydration. Cloud Browser again rejected localhost with
+`net::ERR_BLOCKED_BY_CLIENT` on 2026-09-12. Keep PR #3 draft until the revised
+browser gate below is executed. Contract: `contracts/p0/experience-v0.2.md`.
 
-## First preview on Windows
+## Update the existing Windows preview
 
-Use PowerShell in a parent folder where you keep projects. Node must report v24.x;
-Git must be installed and able to access your private repository. This fresh clone
-leaves existing checkouts alone. If the destination already exists, choose another
-empty folder name rather than deleting or overwriting it.
+Press Ctrl+C in the terminal running Next.js. Use the existing clone; no reinstall
+is needed because dependency manifests are unchanged. Pull is fast-forward-only;
+stop on a conflict instead of discarding local changes. Next dev can append its own
+instructions to AGENTS.md; this update does not change that file.
 
 ```powershell
-node --version
-git clone --branch feature/p0-record-room-v0-1 --single-branch https://github.com/ShashankDongre/playhead.git playhead-p0-review
-if ($LASTEXITCODE -ne 0) { throw "Clone failed; stop here." }
-Set-Location playhead-p0-review
-git rev-parse HEAD
-npm.cmd ci
-if ($LASTEXITCODE -ne 0) { throw "Install failed; stop here." }
-npm.cmd run verify
-if ($LASTEXITCODE -ne 0) { throw "Verification failed; stop here." }
-npm.cmd start -- --hostname 127.0.0.1
+& {
+    $ErrorActionPreference = "Stop"
+    Set-Location "$env:USERPROFILE\playhead-preview"
+    $branch = git branch --show-current
+    if ($branch -ne "feature/p0-record-room-v0-1") { throw "Unexpected branch: $branch" }
+    git pull --ff-only origin feature/p0-record-room-v0-1
+    if ($LASTEXITCODE -ne 0) { throw "Pull failed; stop and share the output." }
+    git rev-parse HEAD
+    npm.cmd run dev -- --hostname 127.0.0.1
+}
 ```
 
-Leave that terminal open, then open `http://127.0.0.1:3000` in Chrome. Stop the
-server later with Ctrl+C. The loopback bind keeps this preview on your machine.
-The `.cmd` suffix avoids PowerShell selecting npm's script shim; no execution-policy
-change is needed. If authentication fails, sign in using your normal GitHub/Git
-credential flow; never paste tokens into a command or this chat.
+Open `http://127.0.0.1:3000` and refresh. Keep the terminal running.
+For formal acceptance, stop dev and run `npm.cmd run verify`, check exit code, then
+`npm.cmd start -- --hostname 127.0.0.1`. Production avoids dev-only network traffic.
+Node 24 is required. No environment variables, provider login, execution-policy
+change, or token copying is needed.
 
-Start with five visible checks: year **2023**, **2024**, **NOW**; open a Vault record
-and press Escape; choose **quiet** in ABOUT → Preview states. Send the printed
-commit SHA plus a desktop screenshot, a 390px-wide screenshot, and any console
-errors. This is the first review pass; the complete gate below remains required.
+## Five-minute visual review
 
-## Complete acceptance gate
+1. **Now:** centered artwork directly on landing, black surroundings, current-record
+   dock at the bottom. No long intro or rows. Open Focus view and close with Escape.
+2. **Journey:** scroll the covers horizontally or use the arrow buttons. Select
+   All history, then Stack. Scroll into older records; watch the date/position rail.
+3. **Time:** select September 2024 (Glass Harbour), September 2023 (a gap), or exact
+   date 10 September 2026 (six records). Returning to Recent gives twelve records.
+4. **Vault:** browse all seven saved records horizontally; open any cover for detail.
+5. **About:** choose quiet and Restart selected demo. Now and the dock must clear
+   prior artwork/title/progress. Choose playing and restart to see animation again.
 
-1. At 1440×900, 768×1024, 390×844, 320px width, and 200% browser zoom, inspect the
-   hero, trail, Vault, and dialogs. No horizontal document scrolling, clipped text,
-   cropped covers, or obscured focus. Vault columns: 5 / 3 / 2. Hero: 420 / 360 /
-   at most 350px. Save desktop and mobile screenshots with observed dimensions.
-2. Tab from the skip link through navigation, hero, and year control. Use Home,
-   ArrowRight, ArrowLeft, End on Explore year. 2023 shows no recorded listening;
-   2024 shows Glass Harbour without progress, one recorded listen, and two saved
-   records. NOW restores the selected presence scenario and 12 recent events.
-   Ordinary scrolling never changes the selected year or steals focus.
-   Also press End directly from NOW (thumb already at 2026) and click/release the
-   2026 endpoint: both must explicitly enter historical 2026 mode. Home must select
-   2022 even when the thumb already sits at 2022. No endpoint requires a detour.
-3. In ABOUT → Preview states, exercise all seven options. Restart selected demo
-   resets the snapshot. Playing advances from 0:12; at 30 seconds it freezes at
-   0:42 and says not live. Paused stays at 1:04 and becomes stale at 30 seconds.
-   Supplied stale starts/stays at 0:44. Error has an explicit working Retry demo.
-4. While playing, open Listening view; verify contained cover, demo label,
-   progress, and Close with no playback buttons. Tab/Shift+Tab stay in the dialog;
-   Escape/Close restore focus and document scroll. Repeat closing after it becomes
-   stale: its removed opener must fall back to the room heading. Test background
-   tab/resume after 30 seconds; no continued live claim or invented next track.
-   Check pointer and keyboard openers separately; each must regain focus on Close.
-5. Quiet/empty/loading/error clear the presence cover/title/time/progress. Quiet
-   does not erase fictional historical records. In PAST mode, changing the preview
-   scenario preserves selected history; NOW then shows the new scenario.
-6. Open records from trail/Vault/RETURNED. Check saved dates, unsaved Blue Hour
-   Arcade, never-recorded A Room Kept Open, and the fictional Glass Harbour note.
-   RETURNED cites play-002 and 730 days, not an unheard claim. No nested dialogs.
-   On repeat: Night Windows 4, Ember Atlas 3, Blue Hour Arcade 1.
-7. Confirm missing art for Untitled Morning does not collapse or clip. Block one
-   local SVG in developer tools to exercise the broken-image fallback as well.
-8. Emulate reduced motion: no smooth scroll/nonessential transitions; progress
-   updates discretely. Verify focus visibility, control target sizes and contrast.
-   Check screen-reader labels/status changes without tick-by-tick announcements.
-9. Inspect console and Network through these interactions: no hydration errors,
-   provider/API calls, audio/video, external fonts or artwork. Static same-origin
-   Next assets and six local SVGs are expected. No production security claim.
+Send the printed commit SHA, desktop/mobile screenshots, and what feels awkward.
 
-Record observed browser/version, viewport, commands, screenshots, failures/fixes,
-and exact tested source SHA in the PR. Human visual review of artwork centrality
-and the feeling of moving through a musical past remains a separate judgment.
+## Complete browser acceptance gate
+
+- At 1440×900, 768×1024, 390×844, 320px width, short landscape, and 200% zoom:
+  no horizontal document overflow, cropped artwork, cut-off text, unreachable last
+  record, or hidden close button. Now fits a normal desktop viewport; small/short
+  views may scroll. Only active view is visible and keyboard reachable.
+- Header switches views without restarting the presence clock. Journey's period
+  and layout survive a round-trip to Now/Vault/About. Hidden panels are unfocusable.
+- Native horizontal scroll, touch/trackpad, keyboard and previous/next buttons reach
+  both shelf ends. Arrow buttons disable at boundaries and recover after resizing
+  or returning from a hidden view. Vertical wheel is not hijacked.
+- Explore month: one-month keyboard steps, Home/End endpoints, including unchanged
+  endpoint from Recent. September 2026 = 13 events; September 2024 = one; September
+  2023 = zero. Dates outside the fixture coverage cannot select an invalid period.
+- Explore exact date: 10 September 2026 = six events (play-010 through play-005);
+  11 September = six, with play-013 before play-014 at the same time. Clearing the
+  date restores Recent. All history = 16; Recent = 12. Empty periods stay empty.
+- Stack: cards layer with whole art, visible dates and shadows. Rail follows the
+  visible chronological record. Each rail button reaches its event, including
+  first/last. Tab through all cards, open detail, Escape: correct opener regains
+  focus above any overlapping card. Selecting another period resets its scroll.
+- Reduced motion: no smooth scrolling or sticky overlap. All record/time functions
+  still work. At zoom/narrow widths no card text is clipped by fixed dimensions.
+- Playing advances from 0:12, freezes at 0:42 after 30 seconds, and says not live.
+  Paused stays at 1:04 then becomes stale; supplied stale stays at 0:44. Test while
+  Journey is open and after background-tab resume. No fabricated next track.
+- Quiet/empty/loading/error clear both Now and dock, without removing fictional
+  saved/history records. Error has Retry demo. Preview reset preserves Journey
+  period. Listening overlay closes on deliberate scenario or view changes.
+- Record and Focus dialogs: Escape/Close, Tab containment, pointer/keyboard opener
+  focus return, scroll restoration. If opener disappears on stale, focus returns
+  to room heading. No audio, playback controls, fake provider link, nested dialog.
+- Detail: unsaved Blue Hour Arcade; never-listened A Room Kept Open; fictional
+  Glass Harbour note. RETURNED = play-002 / 730 days, not an unheard claim. Repeat
+  counts Night Windows 4, Ember Atlas 3, Blue Hour Arcade 1 remain labelled demo.
+- Missing artwork (Untitled Morning) and deliberately blocked SVG use full-size
+  neutral frames and readable captions. Broken images never collapse a card.
+- Check contrast, 44px targets, visible focus, screen-reader names/status messages.
+  No per-frame live announcements. Chronology is record position, not elapsed years.
+- Console and Network: no hydration errors, provider calls, audio/video, remote fonts
+  or artwork. Same-origin Next assets and original SVGs are expected.
+
+Record browser/version, viewport, screenshots, failures/fixes, exact tested SHA,
+and commands in PR #3. Automated passes do not certify accessibility or visual feel.

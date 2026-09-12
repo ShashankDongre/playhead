@@ -10,15 +10,21 @@ const fixture = JSON.parse(
 );
 const render = (pack) => renderToStaticMarkup(createElement(RecordRoom, { pack }));
 
-test("server render is repeatable, fictional, and contains admitted trail and Vault", () => {
+test("server render is repeatable, fictional, and opens Now and contains separate Journey and Vault surfaces", () => {
   const html = render(fixture);
   assert.equal(html, render(fixture));
   assert.match(html, /DEMO — Fictional music and listening history/);
   assert.match(html, /The Listener/);
   assert.equal((html.match(/class="trail-record"/g) || []).length, 12);
   assert.equal((html.match(/class="vault-record"/g) || []).length, 7);
-  assert.match(html, /aria-label="Explore year"/);
+  assert.match(html, /aria-label="Explore month"/);
   assert.match(html, /type="range"/);
+  assert.match(html, /aria-label="Explore exact date"/);
+  assert.match(html, /id="now" class="now-panel"/);
+  assert.match(html, /id="journey" class="browse-panel" hidden=""/);
+  assert.match(html, /id="vault" class="browse-panel" hidden=""/);
+  assert.match(html, /aria-current="page">Now/);
+  assert.match(html, /aria-label="Next records: Listening history"/);
   assert.doesNotMatch(html, /<audio|<video|<iframe|href="https?:|src="https?:/);
 });
 for (const state of [
@@ -39,6 +45,8 @@ for (const state of [
     pack.scenarios = [scenario];
     const html = render(pack);
     const hero = html.split('class="presence-hero"')[1].split("</section>")[0];
+    const dock = html.split('class="presence-dock"')[1].split("</footer>")[0];
+    assert.match(dock, new RegExp(`data-state="${state}"`));
     assert.match(hero, new RegExp(`data-state="${state}"`));
     if (["quiet", "empty", "loading", "error"].includes(state)) {
       assert.doesNotMatch(
@@ -46,8 +54,12 @@ for (const state of [
         /Glass Harbour|Paper Satellites|art-01|progress-track|<time/,
       );
       assert.match(hero, /neutral-cover/);
+      assert.doesNotMatch(
+        dock,
+        /Glass Harbour|Paper Satellites|art-01|progress-track|<time/,
+      );
     } else {
-      assert.match(hero, /progress-track/);
+      assert.match(dock, /progress-track/);
       assert.match(
         hero,
         new RegExp(fixture.tracks.find((t) => t.id === scenario.trackId).title),

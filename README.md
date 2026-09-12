@@ -7,8 +7,10 @@ digital record room. Spotify is a future connector, not the identity or schema.
 
 ## Current scope
 
-P0 is the offline record room: original artwork, NOW, a 12-listen trail, year
-navigation, Vault, record details, and listening view over fictional fixtures.
+P0 is the offline record room: an immersive Now landing scene, horizontal artwork
+shelves, month/day navigation, stacked Journey, Vault, and record details.
+The [v0.2 experience revision](contracts/p0/experience-v0.2.md) records the user
+review that replaces the original long page and year-only control.
 ABOUT contains seven presence preview states and a snapshot restart action.
 No provider, database, OAuth, real listening data, or deployment is connected.
 The branch/PR is a candidate until reviewed and merged; passing checks are evidence,
@@ -94,14 +96,15 @@ P0-C review artifacts: [experience contract](contracts/p0/experience-v0.1.md) an
 `74f971e79f10f0f813076277ffb7563e416550c6`. P0-C was approved and merged through PR #2
 at `5e04eebb96ee4c3b3eb0adac1e518f2d930f0675`.
 
-P0 uses `src/lib/demo/room.ts` for pure fixture selectors and presentation-time
-rules, and `src/components/playhead/` for UI. These are not production ingestion
+P0 uses `src/lib/demo/room.ts` and `timeline.ts` for pure fixture selectors and
+presentation-time rules, and `src/components/playhead/` for UI. These are not production ingestion
 or privacy boundaries. [Artwork provenance](public/artwork/README.md) documents
 the original assets. No dependencies were added for this implementation.
 
 Selector and server-rendering checks run in the existing test command. Browser
 layout, hydration, dialogs, reduced motion, and network acceptance are **pending**:
-the Cloud Browser could not access localhost. Follow the
+the user opened the previous build on Windows and supplied visual feedback;
+the Cloud Browser still could not access localhost for the revised build. Follow the
 [browser acceptance procedure](tests/contract/p0-browser-acceptance.md) before
 admitting the P0 implementation. Tests do not certify accessibility or visual quality.
 

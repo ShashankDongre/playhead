@@ -20,7 +20,7 @@ export function Artwork({
           alt=""
           width={600}
           height={600}
-          sizes="(max-width: 600px) 350px, (max-width: 900px) 360px, 420px"
+          sizes="(max-width: 760px) 72vw, (max-width: 1500px) 440px, 520px"
           loading={priority ? "eager" : "lazy"}
           unoptimized
           onError={() => setFailed(true)}
